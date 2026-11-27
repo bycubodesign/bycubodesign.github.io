@@ -1,0 +1,196 @@
+# Sveltia CMS – administrace obsahu webu cubodesign.
+# Formuláře odpovídají souborům v src/content/ a schématu v src/content.config.ts.
+backend:
+  name: github
+  repo: bycubodesign/bycubodesign.github.io
+  branch: main
+  commit_messages:
+    create: 'Obsah: nový {{collection}} „{{slug}}“'
+    update: 'Obsah: úprava {{collection}} „{{slug}}“'
+    delete: 'Obsah: smazání {{collection}} „{{slug}}“'
+    uploadMedia: 'Obsah: nahrání „{{path}}“'
+    deleteMedia: 'Obsah: smazání „{{path}}“'
+
+site_url: https://bycubodesign.github.io
+display_url: https://bycubodesign.github.io
+locale: cs
+
+# Adresy nových projektů z názvu: bez diakritiky, malá písmena, pomlčky
+slug:
+  encoding: ascii
+  clean_accents: true
+
+media_folder: src/assets/uploads
+public_folder: ../../assets/uploads
+
+i18n:
+  structure: multiple_folders
+  locales: [cs, en]
+  default_locale: cs
+
+collections:
+  # ---------------------------------------------------------------------------
+  - name: projects
+    label: Projekty
+    label_singular: Projekt
+    description: Produkty z Gumroadu. Projekt s polohou se sám objeví na mapě.
+    folder: src/content/projects
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{title}}'
+    identifier_field: title
+    summary: '{{title}}'
+    sortable_fields: [order, title]
+    i18n: true
+    media_folder: ../../../assets/projects
+    public_folder: ../../../assets/projects
+    fields:
+      - { name: title, label: Název, widget: string, i18n: true }
+      - { name: summary, label: Krátký popis na kartu, widget: text, i18n: true, hint: 'Nejvýš 140 znaků.' }
+      - { name: group, label: Skupina, widget: select, i18n: duplicate, options: [{ label: Mapové plakáty, value: prints }, { label: Mapové komponenty, value: components }] }
+      - { name: cover, label: Hlavní obrázek, widget: image, i18n: duplicate }
+      - { name: coverAlt, label: Popis hlavního obrázku (pro nevidomé), widget: string, i18n: true }
+      - name: gallery
+        label: Galerie
+        widget: list
+        required: false
+        i18n: true
+        fields:
+          - { name: src, label: Obrázek, widget: image }
+          - { name: alt, label: Popis obrázku, widget: string }
+      - { name: gumroad, label: Odkaz na Gumroad, widget: string, i18n: duplicate }
+      - { name: demo, label: Odkaz na živé demo, widget: string, required: false, i18n: duplicate }
+      - name: facts
+        label: Fakta (tabulka v detailu)
+        widget: list
+        required: false
+        i18n: true
+        fields:
+          - { name: label, label: Popisek, widget: string }
+          - { name: value, label: Hodnota, widget: string }
+      - name: location
+        label: Poloha na mapě
+        widget: object
+        required: false
+        i18n: duplicate
+        hint: 'Souřadnice WGS84, např. z mapy.cz (pravý klik → Co je tady?).'
+        fields:
+          - { name: label, label: Název místa, widget: string }
+          - { name: lat, label: Zeměpisná šířka (N), widget: number, value_type: float }
+          - { name: lon, label: Zeměpisná délka (E), widget: number, value_type: float }
+      - { name: order, label: Pořadí, widget: number, value_type: int, default: 100, i18n: duplicate }
+      - { name: draft, label: Koncept (nezveřejňovat), widget: boolean, default: false, required: false, i18n: duplicate }
+      - { name: body, label: Text v detailu projektu, widget: markdown, i18n: true }
+
+  # ---------------------------------------------------------------------------
+  - name: pages
+    label: Stránky
+    description: Texty úvodní stránky a sekce O mně v obou jazycích.
+    i18n:
+      structure: single_file
+    files:
+      - name: home
+        label: Úvodní stránka
+        file: src/content/pages/home.yaml
+        i18n: true
+        fields:
+          - name: hero
+            label: Úvod
+            widget: object
+            i18n: true
+            fields:
+              - { name: eyebrow, label: Řádek nad nadpisem, widget: string, i18n: true }
+              - { name: lead, label: Perex, widget: text, i18n: true }
+          - name: products
+            label: Produkty
+            widget: object
+            i18n: true
+            fields:
+              - { name: title, label: Nadpis sekce, widget: string, i18n: true }
+              - { name: intro, label: Úvodní text, widget: text, i18n: true }
+              - { name: shopLabel, label: Text odkazu na obchod, widget: string, i18n: true }
+              - name: groups
+                label: Skupiny
+                widget: object
+                i18n: true
+                fields:
+                  - name: prints
+                    label: Mapové plakáty
+                    widget: object
+                    i18n: true
+                    fields:
+                      - { name: title, label: Nadpis, widget: string, i18n: true }
+                      - { name: intro, label: Popis, widget: string, i18n: true }
+                  - name: components
+                    label: Mapové komponenty
+                    widget: object
+                    i18n: true
+                    fields:
+                      - { name: title, label: Nadpis, widget: string, i18n: true }
+                      - { name: intro, label: Popis, widget: string, i18n: true }
+          - name: map
+            label: Mapa projektů
+            widget: object
+            i18n: true
+            fields:
+              - { name: title, label: Nadpis, widget: string, i18n: true }
+              - { name: intro, label: Úvodní text, widget: text, i18n: true }
+
+      - name: about
+        label: O mně
+        file: src/content/pages/about.yaml
+        i18n: true
+        media_folder: ../../assets/about
+        public_folder: ../../assets/about
+        fields:
+          - { name: title, label: Název sekce, widget: string, i18n: true }
+          - { name: statement, label: Velký nadpis, widget: string, i18n: true }
+          - { name: lead, label: Hlavní text, widget: text, i18n: true }
+          - { name: body, label: Doplňující text, widget: text, i18n: true }
+          - { name: portrait, label: Fotka, widget: image, i18n: duplicate }
+          - { name: portraitAlt, label: Popis fotky (pro nevidomé), widget: string, i18n: true }
+          - name: facts
+            label: Fakta
+            widget: list
+            i18n: true
+            fields:
+              - { name: label, label: Popisek, widget: string }
+              - { name: value, label: Hodnota, widget: string }
+          - { name: toolsLabel, label: Popisek nástrojů, widget: string, i18n: true }
+          - { name: tools, label: Nástroje, widget: list, i18n: duplicate }
+          - { name: originTitle, label: Nadpis „Odkud jsem“, widget: string, i18n: true }
+          - { name: originText, label: Text u mapky, widget: text, i18n: true }
+          - { name: linksTitle, label: Nadpis u odkazů, widget: string, i18n: true }
+
+  # ---------------------------------------------------------------------------
+  - name: settings
+    label: Nastavení
+    description: Značka, popis webu a odkazy na sítě (společné pro oba jazyky).
+    i18n: false
+    files:
+      - name: site
+        label: Značka a odkazy
+        file: src/content/settings/site.yaml
+        fields:
+          - { name: name, label: Název značky, widget: string }
+          - { name: handle, label: Uživatelské jméno, widget: string }
+          - name: description
+            label: Popis webu pro vyhledávače
+            widget: object
+            fields:
+              - { name: cs, label: Česky, widget: text }
+              - { name: en, label: Anglicky, widget: text }
+          - { name: shop, label: Odkaz na obchod (Gumroad), widget: string }
+          - name: links
+            label: Odkazy na sítě
+            widget: list
+            summary: '{{label}}'
+            fields:
+              - { name: label, label: Název, widget: string }
+              - { name: handle, label: Jméno / adresa, widget: string }
+              - { name: url, label: Odkaz, widget: string }
+              - name: icon
+                label: Ikona
+                widget: select
+                options: [gumroad, instagram, x, github, linkedin, behance, dribbble, pinterest, youtube, threads, facebook, email, link]

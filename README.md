@@ -64,10 +64,23 @@ Build obsah kontroluje: když pole chybí nebo je prázdné, `npm run build` př
 3. Pokud má projekt polohu (`location`), objeví se i na mapě.
 4. `npm run dev`, zkontroluj, pak commit a push. Web se nasadí sám.
 
+## Administrace (Sveltia CMS)
+
+Web má administraci na **https://bycubodesign.github.io/admin/**. Uložená změna se zapíše do repozitáře a GitHub web za 1–2 minuty znovu sestaví.
+
+**Přihlášení tokenem (jednorázově):**
+
+1. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+2. Resource owner: `bycubodesign`, Repository access: **Only select repositories** → `bycubodesign.github.io`.
+3. Permissions → Repository permissions → **Contents: Read and write**. Platnost podle sebe (např. 1 rok).
+4. Na `/admin/` zvol **Sign In with Token** a token vlož. Prohlížeč si ho pamatuje.
+
+Formuláře: **Projekty** (CS/EN vedle sebe, obrázky, poloha na mapě), **Stránky** (úvod, O mně), **Nastavení** (značka, odkazy). Nastavení administrace: `public/admin/config.yml`. Při uložení CMS soubor znovu naformátuje (zmizí komentáře v YAML), obsah zůstane.
+
 ## Nasazení na GitHub Pages
 
-1. Vytvoř na GitHubu repozitář a nahraj do něj projekt (větev `main`).
-2. V repozitáři: **Settings → Pages → Source: GitHub Actions**.
-3. Každý push do `main` web sestaví a zveřejní. Adresu a cestu doplní workflow sám.
+Repozitář: `bycubodesign/bycubodesign.github.io` (organizace, adresa webu **https://bycubodesign.github.io**). Pages běží přes GitHub Actions: každý push do `main` (i uložení v administraci) web sestaví a zveřejní, adresu doplní workflow sám.
+
+Autor commitů je v tomto repozitáři nastavený na `cubodesign` (lokální git config), aby v historii nebylo osobní jméno.
 
 Vlastní doména později: Settings → Pages → Custom domain a u registrátora záznam DNS. Kód se měnit nemusí.
