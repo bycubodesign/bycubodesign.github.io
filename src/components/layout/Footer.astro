@@ -1,0 +1,112 @@
+---
+/**
+ * Patička: silueta hřebene (řez Olomouc – Praděd) vyplněná tuší, obsah leží přímo v hoře.
+ * Statická, bez animace.
+ */
+import { getSite } from '@/lib/content';
+import type { Locale } from '@/i18n/config';
+import { HTML_LANG } from '@/i18n/config';
+import { useTranslations } from '@/i18n/utils';
+import { getProfile, profilePaths } from '@/lib/profiles';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const year = new Date().getFullYear();
+const site = await getSite();
+const p = getProfile('olomouc-praded');
+const { W, H, area, marks } = profilePaths(p, { top: 22 });
+const fmt = new Intl.NumberFormat(HTML_LANG[locale]).format;
+---
+
+<footer class="footer">
+  <div class="footer__ridge" aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"><path d={area} /></svg>
+    {marks.map((m) => (
+      <span class:list={['ridge-mark', `ridge-mark--${m.kind}`, { 'ridge-mark--flip': m.flip }]} style={`left:${m.t * 100}%;top:${m.top}%`}>
+        <span class="ridge-mark__symbol"></span>
+        <span>{m.name}{m.elevation != null && <span class="coords"> {fmt(m.elevation)} m</span>}</span>
+      </span>
+    ))}
+  </div>
+
+  <div class="footer__body">
+    <div class="container footer__grid">
+      <p class="footer__brand">{site.name}</p>
+      <ul class="footer__links">
+        {site.links.map((s) => (
+          <li><a class="link" href={s.url} rel="me noopener" target="_blank">{s.label} <span class="arrow" aria-hidden="true">↗</span></a></li>
+        ))}
+      </ul>
+      <p class="footer__meta">
+        © {year} {site.name} · {t('profile.label')}: {p.name[locale]}, {fmt(p.lengthKm)} km
+      </p>
+      <p class="footer__data">{t('footer.data')}</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    --footer-bg: var(--color-footer-bg);
+    --footer-fg: var(--color-footer-fg);
+    margin-top: var(--section-gap);
+    font-size: var(--text-sm);
+  }
+
+  .footer__ridge { position: relative; height: clamp(7rem, 16vw, 15rem); }
+  .footer__ridge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .footer__ridge path { fill: var(--footer-bg); }
+  /* svislý přesah 1 px proti spáře mezi siluetou a blokem */
+  .footer__ridge::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--footer-bg); }
+
+  .ridge-mark {
+    position: absolute;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    transform: translate(-5px, calc(-100% - 4px));
+    font-size: var(--text-xs);
+    white-space: nowrap;
+    color: var(--color-text-muted);
+  }
+  .ridge-mark--flip { flex-direction: row-reverse; transform: translate(calc(-100% + 5px), calc(-100% - 4px)); }
+  .ridge-mark--peak { color: var(--color-text); }
+  .ridge-mark--peak .ridge-mark__symbol {
+    margin-bottom: 1px;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 8px solid var(--color-accent);
+  }
+  .ridge-mark--town .ridge-mark__symbol {
+    width: 8px;
+    height: 8px;
+    margin-bottom: 1px;
+    border-radius: 50%;
+    border: 1.5px solid var(--color-text);
+    background: var(--color-bg);
+  }
+
+  .footer__body { background: var(--footer-bg); color: var(--footer-fg); }
+  .footer__grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-6) var(--space-8);
+    padding-block: var(--space-12) var(--space-8);
+  }
+  .footer__brand {
+    font-size: clamp(2.5rem, 1rem + 7vw, 7rem);
+    font-weight: var(--weight-bold);
+    letter-spacing: -0.05em;
+    line-height: 0.9;
+  }
+  .footer__links { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-6); list-style: none; padding: 0; font-weight: var(--weight-medium); }
+  .footer__links .link { color: var(--footer-fg); }
+  .footer__meta, .footer__data { grid-column: 1 / -1; font-size: var(--text-xs); color: var(--footer-fg); opacity: 0.6; }
+  .footer__meta { padding-top: var(--space-6); border-top: 1px solid color-mix(in srgb, var(--footer-fg) 20%, transparent); }
+
+  @media (max-width: 40rem) {
+    .footer__grid { grid-template-columns: 1fr; }
+    .ridge-mark--town span:last-child { display: none; }
+  }
+</style>

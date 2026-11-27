@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import AboutSection from '@/components/about/AboutSection.astro';
+import type { Locale } from '@/i18n/config';
+import { localizedPath, otherLocale, useTranslations } from '@/i18n/utils';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<BaseLayout locale={locale} title={t('nav.about')} alternateHref={localizedPath(otherLocale(locale), 'about')}>
+  <AboutSection locale={locale} headingLevel="h1" />
+</BaseLayout>

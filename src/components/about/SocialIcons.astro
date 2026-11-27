@@ -1,0 +1,70 @@
+---
+/**
+ * Odkazy na sítě jako ikony (Simple Icons, CC0). Názvy jsou jen v patičce.
+ * Odkazy a typ ikony: src/content/settings/site.yaml → links.
+ */
+import {
+  siBehance, siDribbble, siFacebook, siGithub, siGumroad, siInstagram, siPinterest, siThreads, siX, siYoutube,
+} from 'simple-icons';
+import { getSite } from '@/lib/content';
+
+/** Obecné ikony pro odkazy bez značky (24 × 24, tah). */
+const GENERIC = {
+  link: 'M10 14a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1 1M14 10a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1-1',
+  email: 'M3 6h18v12H3zM3 6l9 7 9-7',
+  linkedin: 'M4 9h4v11H4zM6 4a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM10 9h4v1.6c.6-1 1.9-1.8 3.5-1.8 3 0 3.5 2 3.5 4.6V20h-4v-5.6c0-1.3-.2-2.4-1.6-2.4s-1.4 1.1-1.4 2.3V20h-4z',
+};
+const BRANDS: Record<string, { path: string }> = {
+  gumroad: siGumroad, instagram: siInstagram, x: siX, github: siGithub, behance: siBehance,
+  dribbble: siDribbble, pinterest: siPinterest, youtube: siYoutube, threads: siThreads, facebook: siFacebook,
+};
+
+const site = await getSite();
+const icons = site.links.map((l) => {
+  const brand = BRANDS[l.icon];
+  if (brand) return { ...l, path: brand.path, filled: true };
+  const generic = GENERIC[l.icon as keyof typeof GENERIC] ?? GENERIC.link;
+  return { ...l, path: generic, filled: l.icon === 'linkedin' };
+});
+---
+
+<ul class="icons">
+  {icons.map((s) => (
+    <li>
+      <a class="icons__link" href={s.url} rel="me noopener" target="_blank" aria-label={`${s.label} ${s.handle}`} title={`${s.label} · ${s.handle}`}>
+        <svg class:list={[{ 'is-stroke': !s.filled }]} viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={s.path} /></svg>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .icons { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; }
+  .icons__link {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    overflow: hidden;
+    transition: color 300ms var(--ease), border-color 300ms var(--ease);
+  }
+  .icons__link svg { fill: currentColor; transition: transform 300ms var(--ease); }
+  .icons__link svg.is-stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* výplň vystoupá zdola jako hladina */
+  .icons__link::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-accent);
+    transform: translateY(101%);
+    transition: transform 380ms var(--ease);
+  }
+  .icons__link:hover, .icons__link:focus-visible { color: var(--color-accent-contrast); border-color: var(--color-accent); }
+  .icons__link:hover::before, .icons__link:focus-visible::before { transform: translateY(0); }
+  .icons__link:hover svg { transform: scale(1.08); }
+</style>

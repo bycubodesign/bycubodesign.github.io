@@ -1,0 +1,14 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { localizedPath } from '@/i18n/utils';
+---
+
+<BaseLayout locale="cs" title="404" alternateHref={localizedPath('en', 'home')}>
+  <section class="section">
+    <div class="container">
+      <p class="label coords">404 · 0.00° N 0.00° E</p>
+      <h1 style="font-size: var(--text-2xl)">Tady mapa končí. / The map ends here.</h1>
+      <p><a href={localizedPath('cs', 'home')}>Úvod</a> · <a href={localizedPath('en', 'home')}>Home</a></p>
+    </div>
+  </section>
+</BaseLayout>

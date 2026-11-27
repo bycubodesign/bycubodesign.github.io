@@ -1,0 +1,15 @@
+{
+  "name": "olomouc",
+  "label": "Olomouc",
+  "center": {
+    "lat": 49.5937,
+    "lon": 17.2508
+  },
+  "viewBox": {
+    "width": 600,
+    "height": 400
+  },
+  "widthKm": 2.7,
+  "heightKm": 1.8,
+  "attribution": "© OpenStreetMap"
+}

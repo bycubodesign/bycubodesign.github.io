@@ -1,0 +1,25 @@
+---
+import type { Locale } from '@/i18n/config';
+import { otherLocale, useTranslations } from '@/i18n/utils';
+
+interface Props { locale: Locale; href: string }
+const { locale, href } = Astro.props;
+const t = useTranslations(locale);
+const target = otherLocale(locale);
+---
+
+<a class="lang" data-lang-switch href={href} hreflang={target} lang={target} aria-label={t('lang.label')}>
+  {target.toUpperCase()}
+</a>
+
+<style>
+  .lang {
+    display: grid;
+    place-items: center;
+    min-width: 2.75rem;
+    height: 2.75rem;
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+  }
+</style>

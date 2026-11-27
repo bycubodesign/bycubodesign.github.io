@@ -1,0 +1,22 @@
+# Značka a odkazy – společné pro oba jazyky.
+# Ikona odkazu se vybírá podle `icon` (gumroad, instagram, x, github, linkedin, behance, dribbble, pinterest, youtube, email);
+# neznámá hodnota dostane obecnou ikonu odkazu.
+name: cubodesign
+handle: '@bycubodesign'
+description:
+  cs: Topografické plakáty z reálných výškových dat a mapové komponenty pro weby. GIS, kartografie a design.
+  en: Topographic posters made from real elevation data, and map components for websites. GIS, cartography and design.
+shop: https://bycubodesign.gumroad.com
+links:
+  - label: Gumroad
+    handle: bycubodesign.gumroad.com
+    url: https://bycubodesign.gumroad.com
+    icon: gumroad
+  - label: Instagram
+    handle: '@bycubodesign'
+    url: https://www.instagram.com/bycubodesign/
+    icon: instagram
+  - label: X
+    handle: '@bycubodesign'
+    url: https://x.com/bycubodesign
+    icon: x

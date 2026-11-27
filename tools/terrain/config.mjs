@@ -1,0 +1,116 @@
+/**
+ * Co se předpočítává z výškových dat. Výšky míst jsou oficiální hodnoty (m n. m.),
+ * poloha vrcholů se přichytí k nejvyššímu bodu dat v okolí.
+ */
+
+/**
+ * Výšky míst jsou oficiální hodnoty (m n. m.), polohy ověřené v OpenStreetMap (Nominatim).
+ * Poloha vrcholů se navíc přichytí k nejvyššímu bodu dat v okolí.
+ */
+
+/** Hero: Moravskoslezské Beskydy – reliéf, vrstevnice a popisy vrcholů. */
+export const HERO = {
+  name: 'hero',
+  label: 'Lysá hora',
+  peak: { lat: 49.5460, lon: 18.4473 },
+  anchor: { x: 0.7, y: 0.36 }, // kde ve výřezu leží Lysá hora (0–1); nadpis je vlevo dole
+  zoom: 12, // nejvyšší zoom s reálným rozlišením v Evropě
+  width: 2048, // vyšší rozlišení = ostrý reliéf i na retina displejích
+  height: 1280,
+  demScale: 5, // grid pro vrstevnice = výřez / demScale
+  exaggeration: 3.4, // Beskydy jsou nižší než Alpy, reliéf potřebuje víc plastičnosti
+  contours: { interval: 100, indexEvery: 5, phases: 8, simplify: 0.5 },
+  places: [
+    { name: 'Lysá hora', elevation: 1323, lat: 49.5460, lon: 18.4473, kind: 'peak' },
+    { name: 'Smrk', elevation: 1276, lat: 49.5082, lon: 18.3705, kind: 'peak' },
+    { name: 'Kněhyně', elevation: 1257, lat: 49.4958, lon: 18.3126, kind: 'peak' },
+    { name: 'Radhošť', elevation: 1129, lat: 49.4916, lon: 18.2231, kind: 'peak' },
+    { name: 'Travný', elevation: 1203, lat: 49.5616, lon: 18.5070, kind: 'peak' },
+    { name: 'Pustevny', elevation: 1020, lat: 49.4896, lon: 18.2651, kind: 'town' },
+    { name: 'Ostravice', elevation: 420, lat: 49.5381, lon: 18.3932, kind: 'town' },
+    { name: 'Frenštát p. R.', elevation: 405, lat: 49.5474, lon: 18.2117, kind: 'town' },
+  ],
+};
+
+/**
+ * Výškové profily (řezy terénem) z míst, kde jsem byl: přechody mezi sekcemi a patička.
+ * Řez je zadaný buď středem, azimutem a délkou, nebo začátkem a koncem.
+ * `seaLevel: true` ořízne batymetrii moře na 0 m.
+ */
+export const PROFILES = [
+  {
+    id: 'olomouc-praded',
+    name: { cs: 'Olomouc – Praděd', en: 'Olomouc – Praděd' },
+    region: { cs: 'Haná a Hrubý Jeseník', en: 'Haná plain and Hrubý Jeseník' },
+    from: { lat: 49.565, lon: 17.255 },
+    to: { lat: 50.115, lon: 17.226 },
+    zoom: 11,
+    marks: [
+      { name: 'Olomouc', elevation: 219, lat: 49.5938, lon: 17.2509, kind: 'town' },
+      { name: 'Šternberk', elevation: 270, lat: 49.7305, lon: 17.2989, kind: 'town' },
+      { name: 'Praděd', elevation: 1491, lat: 50.0832, lon: 17.2309, kind: 'peak' },
+    ],
+  },
+  {
+    id: 'mala-fatra',
+    name: { cs: 'Veľký Kriváň – Veľký Rozsutec', en: 'Veľký Kriváň – Veľký Rozsutec' },
+    region: { cs: 'NP Malá Fatra', en: 'Malá Fatra National Park' },
+    from: { lat: 49.171, lon: 19.004 },
+    to: { lat: 49.246, lon: 19.122 },
+    zoom: 12,
+    marks: [
+      { name: 'Veľký Kriváň', elevation: 1709, lat: 49.1875, lon: 19.0309, kind: 'peak' },
+      { name: 'Veľký Rozsutec', elevation: 1610, lat: 49.2315, lon: 19.0985, kind: 'peak' },
+    ],
+  },
+  {
+    id: 'tatry',
+    name: { cs: 'Morskie Oko – Rysy', en: 'Morskie Oko – Rysy' },
+    region: { cs: 'Vysoké Tatry', en: 'High Tatras' },
+    from: { lat: 49.232, lon: 20.034 },
+    to: { lat: 49.158, lon: 20.11 },
+    zoom: 12,
+    marks: [
+      { name: 'Morskie Oko', elevation: 1395, lat: 49.1974, lon: 20.0707, kind: 'lake' },
+      { name: 'Rysy', elevation: 2499, lat: 49.1796, lon: 20.0881, kind: 'peak' },
+    ],
+  },
+  {
+    id: 'fronalpstock',
+    name: { cs: 'Fronalpstock – Klingenstock', en: 'Fronalpstock – Klingenstock' },
+    region: { cs: 'Stoos, Švýcarsko', en: 'Stoos, Switzerland' },
+    from: { lat: 46.976, lon: 8.606 },
+    to: { lat: 46.951, lon: 8.703 },
+    zoom: 12,
+    marks: [
+      { name: 'Fronalpstock', elevation: 1921, lat: 46.9683, lon: 8.6374, kind: 'peak' },
+      { name: 'Klingenstock', elevation: 1935, lat: 46.9574, lon: 8.6746, kind: 'peak' },
+    ],
+  },
+  {
+    id: 'moher',
+    name: { cs: 'Moherové útesy', en: 'Cliffs of Moher' },
+    region: { cs: 'Clare, Irsko', en: 'County Clare, Ireland' },
+    center: { lat: 52.9636, lon: -9.432 },
+    bearing: 62,
+    lengthKm: 5,
+    zoom: 12,
+    seaLevel: true,
+    // výška útesů se v datech (~25 m na pixel) zahladí, proto bez čísla
+    marks: [{ name: 'Cliffs of Moher', elevation: null, lat: 52.9718, lon: -9.4263, kind: 'peak' }],
+  },
+];
+
+
+/**
+ * Mapka města do sekce O mně: centrum Olomouce z OpenStreetMap (budovy, ulice, železnice, voda, parky).
+ * Střed = Horní náměstí, výřez šířka × výška v km.
+ */
+export const CITY = {
+  name: 'olomouc',
+  label: 'Olomouc',
+  center: { lat: 49.5937, lon: 17.2508 },
+  widthKm: 2.7,
+  heightKm: 1.8,
+  viewBox: { width: 600, height: 400 },
+};

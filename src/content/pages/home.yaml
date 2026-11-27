@@ -1,0 +1,37 @@
+# Úvodní stránka. Každý jazyk má vlastní blok se stejnými poli.
+cs:
+  hero:
+    eyebrow: Mapy · GIS · Design · Kartografie
+    lead: Topografické plakáty z reálných výškových dat a mapové komponenty pro weby. Navrženo a spočítáno GIS specialistou a zeměměřičem.
+  products:
+    title: Produkty
+    intro: Mapové plakáty k tisku a mapové komponenty pro weby. Vše ke stažení na Gumroadu.
+    shopLabel: Vše na Gumroadu
+    groups:
+      prints:
+        title: Mapové plakáty
+        intro: Tiskové soubory horských map. Každý plakát v pěti formátech pro běžné rámy.
+      components:
+        title: Mapové komponenty
+        intro: Interaktivní mapy a hero sekce pro weby v Reactu a Frameru.
+  map:
+    title: Projekty na mapě
+    intro: Každý plakát začíná konkrétním místem. Vyberte bod na mapě nebo v seznamu.
+en:
+  hero:
+    eyebrow: Maps · GIS · Design · Cartography
+    lead: Topographic posters made from real elevation data, and map components for websites. Designed and computed by a GIS specialist and land surveyor.
+  products:
+    title: Products
+    intro: Printable map posters and map components for websites. All available on Gumroad.
+    shopLabel: Everything on Gumroad
+    groups:
+      prints:
+        title: Map posters
+        intro: Print files of mountain maps. Each poster comes in five formats for common frames.
+      components:
+        title: Map components
+        intro: Interactive maps and hero sections for React and Framer websites.
+  map:
+    title: Projects on the map
+    intro: Every poster starts with a real place. Pick a point on the map or in the list.

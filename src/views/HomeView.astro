@@ -1,0 +1,43 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ContourHero from '@/components/map/ContourHero.astro';
+import ProductsSection from '@/components/project/ProductsSection.astro';
+import ProjectMap from '@/components/map/ProjectMap.astro';
+import AboutSection from '@/components/about/AboutSection.astro';
+import ProfileDivider from '@/components/map/ProfileDivider.astro';
+import { getHome, getSite } from '@/lib/content';
+import { HTML_LANG, type Locale } from '@/i18n/config';
+import { localizedPath, otherLocale, useTranslations } from '@/i18n/utils';
+import { getProjects } from '@/scripts/projects';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const projects = await getProjects(locale);
+const site = await getSite();
+const home = await getHome(locale);
+const shopLink = { href: site.shop, label: home.products.shopLabel };
+---
+
+<BaseLayout locale={locale} alternateHref={localizedPath(otherLocale(locale), 'home')}>
+  <ContourHero
+    eyebrow={home.hero.eyebrow}
+    title={site.name}
+    lead={home.hero.lead}
+    locale={HTML_LANG[locale]}
+  />
+  <ProductsSection
+    locale={locale}
+    title={home.products.title}
+    intro={home.products.intro}
+    link={shopLink}
+    groups={[
+      { id: 'prints', ...home.products.groups.prints, projects: projects.filter((p) => p.data.group === 'prints') },
+      { id: 'components', ...home.products.groups.components, projects: projects.filter((p) => p.data.group === 'components') },
+    ]}
+  />
+  <ProfileDivider profile="mala-fatra" locale={locale} />
+  <ProjectMap locale={locale} title={home.map.title} intro={home.map.intro} projects={projects} />
+  <ProfileDivider profile="tatry" locale={locale} />
+  <AboutSection locale={locale} />
+</BaseLayout>

@@ -1,0 +1,120 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProfileDivider from '@/components/map/ProfileDivider.astro';
+import type { Locale } from '@/i18n/config';
+import { localizedPath, otherLocale, useTranslations } from '@/i18n/utils';
+import { projectSlug, type Project } from '@/scripts/projects';
+
+interface Props { locale: Locale; project: Project }
+const { locale, project } = Astro.props;
+const t = useTranslations(locale);
+const { Content } = await render(project);
+const d = project.data;
+const slug = projectSlug(project);
+const back = `${localizedPath(locale, 'home')}#${d.group}`;
+---
+
+<BaseLayout
+  locale={locale}
+  title={d.title}
+  description={d.summary}
+  alternateHref={localizedPath(otherLocale(locale), 'projects', slug)}
+>
+  <article class="section">
+    <div class="container grid project">
+      <a class="label project__back" href={back}><span class="back-arrow" aria-hidden="true">←</span> {t('project.back')}</a>
+      <h1 class="project__title">{d.title}</h1>
+
+      <figure class="project__cover">
+        <Image src={d.cover} alt={d.coverAlt} widths={[480, 800, 1200]} sizes="(max-width: 48rem) 100vw, 50vw" loading="eager" />
+      </figure>
+
+      <div class="project__side">
+        <div class="project__body prose"><Content /></div>
+        <dl class="project__facts">
+          {d.facts.map((f) => <div><dt class="label">{f.label}</dt><dd>{f.value}</dd></div>)}
+          {d.location && (
+            <div>
+              <dt class="label">{t('project.location')}</dt>
+              <dd class="coords">{d.location.label} · {d.location.lat.toFixed(4)}° N {d.location.lon.toFixed(4)}° E</dd>
+            </div>
+          )}
+        </dl>
+        <p class="project__actions">
+          <a class="button" href={d.gumroad} target="_blank" rel="noopener">{t('project.buy')} <span class="arrow" aria-hidden="true">↗</span></a>
+          {d.demo && <a class="button button--quiet" href={d.demo} target="_blank" rel="noopener">{t('project.demo')} <span class="arrow" aria-hidden="true">↗</span></a>}
+        </p>
+      </div>
+
+      {d.gallery.length > 0 && (
+        <div class="project__gallery">
+          {d.gallery.map((g) => <Image src={g.src} alt={g.alt} widths={[480, 800, 1200]} sizes="(max-width: 48rem) 100vw, 50vw" />)}
+        </div>
+      )}
+    </div>
+  </article>
+  <ProfileDivider profile="moher" locale={locale} />
+</BaseLayout>
+
+<style>
+  .project { row-gap: var(--space-8); }
+  .project__back { grid-column: 1 / -1; text-decoration: none; }
+  .project__title {
+    grid-column: 1 / -1;
+    font-size: var(--text-2xl);
+    line-height: var(--leading-tight);
+    letter-spacing: var(--tracking-display);
+    padding-bottom: var(--space-6);
+    border-bottom: var(--rule);
+  }
+  .project__cover { grid-column: 1 / span 6; }
+  .project__cover :global(img), .project__gallery :global(img) { width: 100%; border: var(--border); }
+  .project__side { grid-column: 8 / -1; display: grid; align-content: start; gap: var(--space-8); }
+  .project__body { font-size: var(--text-lg); line-height: var(--leading-snug); max-width: var(--measure); display: grid; gap: var(--space-4); }
+  .project__facts { display: grid; border-top: var(--rule); }
+  .project__facts > div { display: grid; grid-template-columns: 9rem 1fr; gap: var(--space-4); padding-block: var(--space-3); border-bottom: var(--border); }
+  .project__actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+  .project__gallery { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--grid-gutter); align-items: start; }
+
+  .project__back { display: inline-flex; gap: var(--space-2); justify-self: start; }
+  .back-arrow { transition: transform 300ms var(--ease); }
+  .project__back:hover .back-arrow { transform: translateX(-4px); }
+
+  /* Tlačítko: akcent se nalije zleva */
+  .button {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 3rem;
+    padding: 0 var(--space-6);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-weight: var(--weight-medium);
+    text-decoration: none;
+    border: 2px solid var(--color-text);
+    transition: color 300ms var(--ease), border-color 300ms var(--ease);
+  }
+  .button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--color-accent);
+    transform: translateX(-101%);
+    transition: transform 420ms var(--ease);
+  }
+  .button:hover { border-color: var(--color-accent); color: var(--color-accent-contrast); }
+  .button:hover::before { transform: translateX(0); }
+  .button--quiet { background: transparent; color: var(--color-text); }
+
+  @media (max-width: 48rem) {
+    .project__cover, .project__side { grid-column: 1 / -1; }
+    .project__gallery { grid-template-columns: 1fr; }
+    .project__facts > div { grid-template-columns: 7rem 1fr; }
+  }
+</style>

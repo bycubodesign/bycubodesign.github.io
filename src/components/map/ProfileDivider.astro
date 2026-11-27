@@ -1,0 +1,122 @@
+---
+/**
+ * Přechod mezi sekcemi: výškový profil (řez terénem) z reálných dat.
+ *
+ * - Popisy míst leží v pásu nad profilem a k bodu vede tenká vodicí čára (jako popisky
+ *   v kartografii), takže nikdy nepřekrývají hřeben.
+ * - Výplň pod hřebenem se pozvolna rozpouští do pozadí, okraje vlevo a vpravo také.
+ * - Kreslení je svázané se scrollem (src/scripts/profile-scroll.ts): dolů se profil kreslí
+ *   zleva, nahoru se zase stahuje.
+ */
+import type { Locale } from '@/i18n/config';
+import { HTML_LANG } from '@/i18n/config';
+import { getProfile, profilePaths } from '@/lib/profiles';
+
+interface Props { profile: string; locale: Locale }
+const { profile, locale } = Astro.props;
+const p = getProfile(profile);
+const HEADROOM = 38; // horní pás pro popisy (v % výšky)
+const { W, H, line, area, marks } = profilePaths(p, { top: HEADROOM });
+const fmt = new Intl.NumberFormat(HTML_LANG[locale]).format;
+const gradient = `profile-fade-${p.id}`;
+const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
+---
+
+<div class="profile" data-profile style="--reveal: 0" aria-hidden="true">
+  <svg class="profile__svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
+    <defs>
+      <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+        <stop offset={HEADROOM / 100} stop-color="currentColor" stop-opacity="0.11" />
+        <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+      </linearGradient>
+    </defs>
+    <path class="profile__area" d={area} fill={`url(#${gradient})`} />
+    <path class="profile__line" d={line} vector-effect="non-scaling-stroke" />
+  </svg>
+  {marks.map((m) => (
+    <span
+      class:list={['mark', `mark--${m.kind}`, `mark--${align(m.t)}`]}
+      style={`left:${m.t * 100}%;height:${m.top}%;--at:${m.t}`}
+    >
+      <span class="mark__text">
+        <span class="mark__name">{m.name}</span>
+        {m.elevation != null && <span class="mark__elevation coords">{fmt(m.elevation)} m</span>}
+      </span>
+      <span class="mark__leader"></span>
+      <span class="mark__symbol"></span>
+    </span>
+  ))}
+</div>
+
+<style>
+  .profile {
+    position: relative;
+    height: clamp(7rem, 15vw, 13rem);
+    margin-block: var(--space-8);
+    color: var(--color-text);
+  }
+
+  /* Odkrytí řízené proměnnou --reveal (0–1), okraje se rozpouštějí do pozadí */
+  .profile__svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    clip-path: inset(-10% calc((1 - var(--reveal)) * 100%) -10% 0);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  }
+  .profile__line { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linejoin: round; }
+
+  /* Popis nahoře, vodicí čára dolů k bodu na hřebeni */
+  .mark {
+    position: absolute;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transform: translateX(-50%);
+    font-size: var(--text-xs);
+    line-height: 1.2;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 400ms var(--ease);
+  }
+  .mark--start { align-items: flex-start; transform: translateX(-4px); }
+  .mark--end { align-items: flex-end; transform: translateX(calc(-100% + 4px)); }
+  .mark__text { display: flex; gap: 6px; align-items: baseline; }
+  .mark__name { font-weight: var(--weight-medium); }
+  .mark__elevation { color: var(--color-text-muted); }
+  .mark__leader {
+    flex: 1;
+    width: 1px;
+    margin-top: 6px;
+    background: linear-gradient(to bottom, var(--color-border), var(--color-text-muted));
+    transform-origin: top;
+    transform: scaleY(0);
+    transition: transform 500ms var(--ease) 100ms;
+  }
+  .mark--start .mark__leader { margin-left: 4px; }
+  .mark--end .mark__leader { margin-right: 4px; }
+  .mark__symbol {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-bottom: -4px;
+    border-radius: 50%;
+    background: var(--color-text);
+    box-shadow: 0 0 0 3px var(--color-bg);
+  }
+  .mark--peak .mark__symbol { background: var(--color-accent); }
+  .mark--lake .mark__symbol { background: #3d7ab8; }
+  .mark:global(.is-on) { opacity: 1; }
+  .mark:global(.is-on) .mark__leader { transform: scaleY(1); }
+
+  @media (max-width: 40rem) {
+    .mark__elevation { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mark__leader { transform: none; transition: none; }
+  }
+</style>

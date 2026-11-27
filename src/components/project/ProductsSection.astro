@@ -1,0 +1,74 @@
+---
+/** Produkty: plakáty a komponenty v jedné sekci, každá skupina s vlastním podnadpisem. */
+import ProjectCard from './ProjectCard.astro';
+import type { Locale } from '@/i18n/config';
+import type { Project } from '@/scripts/projects';
+
+interface Group { id: string; title: string; intro: string; projects: Project[] }
+interface Props {
+  locale: Locale;
+  title: string;
+  intro: string;
+  link: { href: string; label: string };
+  groups: Group[];
+}
+const { locale, title, intro, link, groups } = Astro.props;
+---
+
+<section id="products" class="section" aria-labelledby="products-title">
+  <div class="container grid">
+    <header class="head">
+      <h2 id="products-title" class="head__title">{title}</h2>
+      <p class="head__intro">{intro}</p>
+      <a class="head__link link" href={link.href} target="_blank" rel="noopener">{link.label} <span class="arrow" aria-hidden="true">↗</span></a>
+    </header>
+    <div class="groups">
+      {groups.filter((g) => g.projects.length).map((g) => (
+        <section id={g.id} class="group" aria-labelledby={`${g.id}-title`}>
+          <header class="group__head">
+            <h3 id={`${g.id}-title`} class="group__title">{g.title}</h3>
+            <p class="group__intro">{g.intro}</p>
+          </header>
+          <div class="list">
+            {g.projects.map((project, index) => <ProjectCard locale={locale} project={project} index={index} />)}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .head { grid-column: 1 / span 3; display: grid; align-content: start; gap: var(--space-4); margin-bottom: var(--space-8); }
+  .head__title { font-size: var(--text-xl); }
+  .head__intro { color: var(--color-text-muted); font-size: var(--text-sm); }
+  .head__link { justify-self: start; font-size: var(--text-sm); font-weight: var(--weight-medium); }
+
+  .groups { grid-column: 4 / -1; display: grid; gap: var(--space-16); }
+  .group { scroll-margin-top: 5rem; }
+  .group__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    margin-bottom: var(--space-6);
+  }
+  .group__title { font-size: var(--text-lg); }
+  .group__intro { color: var(--color-text-muted); font-size: var(--text-sm); }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-12) var(--grid-gutter);
+  }
+  @media (max-width: 80rem) {
+    .list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  @media (max-width: 64rem) {
+    .head, .groups { grid-column: 1 / -1; }
+    .head { max-width: var(--measure); }
+  }
+  @media (max-width: 48rem) {
+    .list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-8) var(--grid-gutter); }
+  }
+</style>

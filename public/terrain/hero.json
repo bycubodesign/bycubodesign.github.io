@@ -1,0 +1,86 @@
+{
+  "label": "Lysá hora",
+  "peak": {
+    "lat": 49.546,
+    "lon": 18.4473
+  },
+  "image": {
+    "width": 2048,
+    "height": 1280,
+    "focus": {
+      "x": 0.7,
+      "y": 0.36
+    }
+  },
+  "width": 409,
+  "height": 256,
+  "bbox": {
+    "west": 17.955093,
+    "east": 18.658218,
+    "north": 49.648514,
+    "south": 49.363148
+  },
+  "elevation": {
+    "min": 241,
+    "max": 1306
+  },
+  "places": [
+    {
+      "name": "Lysá hora",
+      "elevation": 1323,
+      "kind": "peak",
+      "x": 0.7017,
+      "y": 0.3594
+    },
+    {
+      "name": "Smrk",
+      "elevation": 1276,
+      "kind": "peak",
+      "x": 0.5917,
+      "y": 0.4922
+    },
+    {
+      "name": "Kněhyně",
+      "elevation": 1257,
+      "kind": "peak",
+      "x": 0.5086,
+      "y": 0.5352
+    },
+    {
+      "name": "Radhošť",
+      "elevation": 1129,
+      "kind": "peak",
+      "x": 0.3814,
+      "y": 0.5508
+    },
+    {
+      "name": "Travný",
+      "elevation": 1203,
+      "kind": "peak",
+      "x": 0.7848,
+      "y": 0.3047
+    },
+    {
+      "name": "Pustevny",
+      "elevation": 1020,
+      "kind": "town",
+      "x": 0.4397,
+      "y": 0.5556
+    },
+    {
+      "name": "Ostravice",
+      "elevation": 420,
+      "kind": "town",
+      "x": 0.6219,
+      "y": 0.3857
+    },
+    {
+      "name": "Frenštát p. R.",
+      "elevation": 405,
+      "kind": "town",
+      "x": 0.3637,
+      "y": 0.353
+    }
+  ],
+  "source": "Terrain Tiles (Mapzen, AWS Open Data), Terrarium, z12"
+}

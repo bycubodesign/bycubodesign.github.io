@@ -1,0 +1,18 @@
+# build
+dist/
+.astro/
+# deps
+node_modules/
+# env
+.env
+.env.*
+!.env.example
+# OS / editor
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
+# lokální poznámky pro Clauda a nastavení nástrojů (obsahují osobní kontext, do veřejného repozitáře nepatří)
+CLAUDE.md
+.claude/

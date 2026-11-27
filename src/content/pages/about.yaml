@@ -1,0 +1,39 @@
+# Sekce O mně. Fotka a nástroje jsou v obou jazycích stejné.
+cs:
+  title: O mně
+  statement: Mapy z reálných dat. Navržené v Olomouci.
+  lead: cubodesign je značka GIS specialisty a zeměměřiče z Olomouce. Spojuje prostorová data, kartografii a design.
+  body: 'Plakáty vznikají ve vlastním generátoru: z reálných výškových dat počítá stínovaný reliéf, vrstevnice a skutečné měřítko. Stejný přístup přenáším do mapových komponent pro weby.'
+  portrait: ../../assets/about/portrait.jpeg
+  portraitAlt: Portrét autora v červeném světle, z profilu, se slunečními brýlemi.
+  facts:
+    - label: Základna
+      value: Olomouc, Česko
+    - label: Obor
+      value: GIS · zeměměřictví · kartografie · design
+    - label: Tvořím
+      value: Mapové plakáty, mapové komponenty pro weby, vlastní generátor reliéfu
+  toolsLabel: Nástroje
+  tools: [JavaScript, React, Tailwind CSS, MapLibre GL, d3, Canvas, Framer]
+  originTitle: Odkud jsem
+  originText: Jsem z Olomouce. Na mapě je historické centrum s Horním náměstím a řekou Moravou.
+  linksTitle: Kde mě najdete
+en:
+  title: About
+  statement: Maps made from real data. Designed in Olomouc.
+  lead: cubodesign is the studio name of a GIS specialist and land surveyor from Olomouc, Czech Republic, bringing together spatial data, cartography and design.
+  body: 'The posters come from my own generator: it computes shaded relief, contour lines and a true scale from real elevation data. The same approach goes into map components for websites.'
+  portrait: ../../assets/about/portrait.jpeg
+  portraitAlt: Portrait of the author in red light, in profile, wearing sunglasses.
+  facts:
+    - label: Based in
+      value: Olomouc, Czech Republic
+    - label: Field
+      value: GIS · land surveying · cartography · design
+    - label: I make
+      value: Map posters, map components for websites, my own relief generator
+  toolsLabel: Tools
+  tools: [JavaScript, React, Tailwind CSS, MapLibre GL, d3, Canvas, Framer]
+  originTitle: Where I am from
+  originText: I am from Olomouc. The map shows the historic centre around the Upper Square and the Morava river.
+  linksTitle: Find me

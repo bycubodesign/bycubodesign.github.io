@@ -1,0 +1,32 @@
+{
+  "name": "cubodesign-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Osobní web a portfolio značky Cubo Design",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro check && astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "terrain": "node tools/terrain/index.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@astrojs/sitemap": "^3.7.6",
+    "@fontsource-variable/schibsted-grotesk": "^5.3.0",
+    "astro": "^7.4.13",
+    "d3-contour": "^4.0.2",
+    "maplibre-gl": "^5.20.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@types/d3-contour": "^3.0.6",
+    "pngjs": "^7.0.0",
+    "sharp": "^0.35.5",
+    "simple-icons": "^16.38.1"
+  }
+}

@@ -1,0 +1,108 @@
+/* Design tokeny – jediné místo s hodnotami barev, písma a rozměrů. Popis rolí: DESIGN.md */
+:root {
+  /* Barvy – světlý režim (denní mapa) */
+  --color-bg: #f6f6f3;
+  --color-surface: #ffffff;
+  --color-text: #141414;
+  --color-text-muted: #5c5c58;
+  --color-border: #dadad4;
+  --color-border-strong: #141414;
+  --color-accent: #d52b1e;
+  --color-accent-contrast: #ffffff;
+  --color-focus: #1a5fd0;
+  --color-contour: rgb(20 20 20 / 0.16);
+  --color-contour-index: rgb(213 43 30 / 0.6);
+  --relief-filter: none;
+  --color-footer-bg: #141414;
+  --color-footer-fg: #f6f6f3;
+
+  /* Písmo */
+  --font-sans: 'Schibsted Grotesk Variable', 'Helvetica Neue', Arial, sans-serif;
+  --text-xs: 0.8125rem;   /* 13 – atribuce, metadata */
+  --text-sm: 0.9375rem;   /* 15 – popisky, navigace */
+  --text-base: 1.0625rem; /* 17 – běžný text */
+  --text-lg: 1.375rem;    /* 22 – perex */
+  --text-xl: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem);  /* 26–36 – nadpis sekce */
+  --text-2xl: clamp(2.25rem, 1.4rem + 3.2vw, 4rem);     /* 36–64 – nadpis stránky */
+  --text-display: clamp(3rem, 1.6rem + 6.4vw, 7.5rem);  /* 48–120 – hero */
+  --leading-tight: 1.02;
+  --leading-snug: 1.2;
+  --leading-body: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-bold: 700;
+  --tracking-display: -0.035em;
+  --tracking-label: 0.06em;
+
+  /* Rozměry – škála po 4 px */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --section-gap: clamp(var(--space-16), 10vw, var(--space-32));
+
+  /* Mřížka */
+  --grid-columns: 12;
+  --grid-gutter: var(--space-6);
+  --page-margin: clamp(var(--space-4), 4vw, var(--space-12));
+  --page-max: 90rem; /* 1440 */
+  --measure: 38rem;  /* délka řádku textu ~65 znaků */
+
+  /* Tvar a pohyb */
+  --radius: 0;
+  --border: 1px solid var(--color-border);
+  --rule: 2px solid var(--color-border-strong);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration: 220ms;
+
+  color-scheme: light;
+}
+
+/* Tmavý režim (noční mapa) – podle systému, pokud uživatel nezvolil světlý */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #0f1113;
+    --color-surface: #171a1d;
+    --color-text: #ecebe6;
+    --color-text-muted: #9ea29f;
+    --color-border: #2a2e32;
+    --color-border-strong: #ecebe6;
+    --color-accent: #ff5b4a;
+    --color-accent-contrast: #0f1113;
+    --color-focus: #7fb0ff;
+    --color-contour: rgb(236 235 230 / 0.13);
+    --color-contour-index: rgb(255 91 74 / 0.55);
+    --relief-filter: invert(1) brightness(0.55) contrast(1.15);
+    --color-footer-bg: #22272c;
+    --color-footer-fg: #ecebe6;
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme='dark'] {
+  --color-bg: #0f1113;
+  --color-surface: #171a1d;
+  --color-text: #ecebe6;
+  --color-text-muted: #9ea29f;
+  --color-border: #2a2e32;
+  --color-border-strong: #ecebe6;
+  --color-accent: #ff5b4a;
+  --color-accent-contrast: #0f1113;
+  --color-focus: #7fb0ff;
+  --color-contour: rgb(236 235 230 / 0.13);
+  --color-contour-index: rgb(255 91 74 / 0.55);
+  --relief-filter: invert(1) brightness(0.55) contrast(1.15);
+  --color-footer-bg: #22272c;
+  --color-footer-fg: #ecebe6;
+  color-scheme: dark;
+}
+
+@media (max-width: 40rem) {
+  :root { --grid-gutter: var(--space-4); }
+}

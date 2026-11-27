@@ -1,0 +1,172 @@
+---
+/**
+ * Hero: stínovaný reliéf Matterhornu z reálných dat, živé vrstevnice a popisy vrcholů.
+ * Nadpis leží přímo v mapě (černá tuš na bílých horách). Data: `npm run terrain`.
+ */
+import meta from '../../../public/terrain/hero.json';
+
+interface Props { eyebrow: string; title: string; lead: string; locale: string }
+const { eyebrow, title, lead, locale } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const src = (theme: string) => `${base}/terrain/hero-${theme}.webp`;
+const elevation = new Intl.NumberFormat(locale).format;
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero__map" transition:persist="hero-map" data-contour-hero data-source={`${base}/terrain/hero`} data-locale={locale} aria-hidden="true"
+    style={`--focus-x:${meta.image.focus.x * 100}%;--focus-y:${meta.image.focus.y * 100}%`}>
+    <img class="hero__relief hero__relief--light" src={src('light')} alt="" width={meta.image.width} height={meta.image.height} fetchpriority="high" />
+    <img class="hero__relief hero__relief--dark" src={src('dark')} alt="" width={meta.image.width} height={meta.image.height} loading="lazy" />
+    <canvas class="hero__contours"></canvas>
+    <canvas class="hero__contours"></canvas>
+
+    <ul class="hero__places" data-places>
+      {meta.places.map((p) => (
+        <li class:list={['place', `place--${p.kind}`]} style={`--x:${p.x};--y:${p.y}`}>
+          <span class="place__mark"></span>
+          <span class="place__name">{p.name}</span>
+          <span class="place__elevation coords">{elevation(p.elevation)}</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="hero__crosshair" data-crosshair>
+      <span class="hero__readout coords" data-readout></span>
+    </div>
+  </div>
+
+  <div class="container grid hero__content">
+    <p class="label hero__eyebrow">{eyebrow}</p>
+    <h1 id="hero-title" class="hero__title">{title}</h1>
+    <p class="hero__lead">{lead}</p>
+  </div>
+</section>
+
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    min-height: min(calc(100svh - 3.5rem), 62rem);
+  }
+
+  /* Mapa přes celé hero, dole se rozpouští do papíru – nadpis leží v ní */
+  .hero__map {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    cursor: crosshair;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 62%, transparent 100%);
+  }
+  .hero__relief, .hero__contours { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .hero__relief { object-fit: cover; object-position: var(--focus-x) var(--focus-y); } /* stejné ohnisko jako skript */
+  .hero__relief--dark { display: none; }
+  :global(:root[data-theme='dark']) .hero__relief--light { display: none; }
+  :global(:root[data-theme='dark']) .hero__relief--dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .hero__relief--light { display: none; }
+    :global(:root:not([data-theme='light'])) .hero__relief--dark { display: block; }
+  }
+
+  .hero__contours { opacity: 0; transition: opacity 2.2s ease-in-out; }
+  .hero__contours:global(.is-front) { opacity: 1; }
+
+  /* Popisy vrcholů: poloha v mapě přepočtená podle object-fit (proměnné nastavuje skript) */
+  .hero__places { list-style: none; margin: 0; padding: 0; }
+  .place {
+    position: absolute;
+    left: calc(var(--map-x, 0px) + var(--map-w, 100%) * var(--x));
+    top: calc(var(--map-y, 0px) + var(--map-h, 100%) * var(--y));
+    display: grid;
+    grid-template-columns: auto auto;
+    column-gap: 0.4rem;
+    align-items: center;
+    transform: translate(-5px, -5px);
+    font-size: var(--text-xs);
+    line-height: 1.15;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .place__mark {
+    grid-row: span 2;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-bottom: 9px solid var(--color-text);
+  }
+  .place--town .place__mark { width: 7px; height: 7px; border: 1.5px solid var(--color-text); border-radius: 50%; background: var(--color-bg); }
+  /* Popisy v pozadí jen jemně, aby nerušily nadpis */
+  .place { opacity: 0.62; }
+  .place__name { font-weight: var(--weight-medium); color: var(--color-text-muted); }
+  .place__elevation { color: var(--color-text-muted); opacity: 0.8; }
+  .place:first-child { opacity: 0.9; }
+  .place:first-child .place__name { color: var(--color-text); font-weight: var(--weight-bold); }
+  .place:first-child .place__mark { border-bottom-color: var(--color-accent); }
+  .place:first-child .place__name { font-size: var(--text-sm); }
+
+  /* Zaměřovač a souřadnice pod kurzorem */
+  .hero__crosshair {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    opacity: 0;
+    transition: opacity 200ms;
+    pointer-events: none;
+    will-change: transform;
+  }
+  .hero__map:global(.is-pointing) .hero__crosshair { opacity: 1; }
+  .hero__crosshair::before, .hero__crosshair::after {
+    content: '';
+    position: absolute;
+    background: var(--color-accent);
+  }
+  .hero__crosshair::before { left: -14px; top: -0.5px; width: 28px; height: 1px; }
+  .hero__crosshair::after { top: -14px; left: -0.5px; height: 28px; width: 1px; }
+  .hero__readout {
+    position: absolute;
+    left: 18px;
+    top: 14px;
+    padding: 3px 7px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: var(--text-xs);
+    white-space: pre;
+  }
+  .hero__readout:global(.is-flipped) { left: auto; right: 18px; }
+
+  /* Text v mapě */
+  .hero__content {
+    row-gap: var(--space-4);
+    padding-block: var(--space-24) var(--space-16);
+    pointer-events: none;
+  }
+  .hero__eyebrow { grid-column: 1 / -1; color: var(--color-text); }
+  .hero__title {
+    grid-column: 1 / -1;
+    font-size: clamp(3.5rem, 1.2rem + 11vw, 13rem);
+    line-height: 0.86;
+    letter-spacing: -0.055em;
+    margin-left: -0.04em;
+  }
+  .hero__lead {
+    grid-column: 1 / span 6;
+    font-size: var(--text-lg);
+    line-height: var(--leading-snug);
+    max-width: var(--measure);
+  }
+
+  @media (max-width: 64rem) {
+    .hero__lead { grid-column: 1 / -1; }
+  }
+  @media (max-width: 40rem) {
+    .hero { min-height: 88svh; }
+    .place__elevation { display: none; }
+    .place:not(:first-child):not(.place--town) .place__name { display: none; }
+  }
+</style>
