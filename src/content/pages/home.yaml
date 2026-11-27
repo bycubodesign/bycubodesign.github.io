@@ -1,8 +1,7 @@
-# Úvodní stránka. Každý jazyk má vlastní blok se stejnými poli.
 cs:
   hero:
     eyebrow: Mapy · GIS · Design · Kartografie
-    lead: Topografické plakáty z reálných výškových dat a mapové komponenty pro weby. Navrženo a spočítáno GIS specialistou a zeměměřičem.
+    lead: Mapové plakáty z reálných výškových dat a mapové komponenty pro weby. Navrženo a spočítáno GIS specialistou a zeměměřičem.
   products:
     title: Produkty
     intro: Mapové plakáty k tisku a mapové komponenty pro weby. Vše ke stažení na Gumroadu.
@@ -20,7 +19,7 @@ cs:
 en:
   hero:
     eyebrow: Maps · GIS · Design · Cartography
-    lead: Topographic posters made from real elevation data, and map components for websites. Designed and computed by a GIS specialist and land surveyor.
+    lead: Map posters made from real elevation data, and map components for websites. Designed and computed by a GIS specialist and land surveyor.
   products:
     title: Products
     intro: Printable map posters and map components for websites. All available on Gumroad.
