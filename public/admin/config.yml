@@ -20,8 +20,10 @@ slug:
   encoding: ascii
   clean_accents: true
 
-media_folder: src/assets/uploads
-public_folder: ../../assets/uploads
+# Globální knihovna médií (obecné soubory). Obrázky projektů a O mně mají vlastní složky níže,
+# relativní k obsahu, aby je Astro při buildu optimalizovalo.
+media_folder: public/uploads
+public_folder: /uploads
 
 i18n:
   structure: multiple_folders
