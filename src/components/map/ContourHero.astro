@@ -10,6 +10,7 @@ const { eyebrow, title, lead, locale } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const src = (theme: string) => `${base}/terrain/hero-${theme}.webp`;
 const elevation = new Intl.NumberFormat(locale).format;
+const letters = [...title];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -21,8 +22,8 @@ const elevation = new Intl.NumberFormat(locale).format;
     <canvas class="hero__contours"></canvas>
 
     <ul class="hero__places" data-places>
-      {meta.places.map((p) => (
-        <li class:list={['place', `place--${p.kind}`]} style={`--x:${p.x};--y:${p.y}`}>
+      {meta.places.map((p, i) => (
+        <li class:list={['place', `place--${p.kind}`]} style={`--x:${p.x};--y:${p.y};--n:${i}`}>
           <span class="place__mark"></span>
           <span class="place__name">{p.name}</span>
           <span class="place__elevation coords">{elevation(p.elevation)}</span>
@@ -37,7 +38,10 @@ const elevation = new Intl.NumberFormat(locale).format;
 
   <div class="container grid hero__content">
     <p class="label hero__eyebrow">{eyebrow}</p>
-    <h1 id="hero-title" class="hero__title">{title}</h1>
+    <h1 id="hero-title" class="hero__title">
+      <span class="visually-hidden">{title}</span>
+      <span class="hero__letters" aria-hidden="true">{letters.map((ch, i) => <span class="hero__letter" style={`--i:${i}`}>{ch}</span>)}</span>
+    </h1>
     <p class="hero__lead">{lead}</p>
   </div>
 </section>
@@ -163,6 +167,35 @@ const elevation = new Intl.NumberFormat(locale).format;
 
   @media (max-width: 64rem) {
     .hero__lead { grid-column: 1 / -1; }
+  }
+
+  /* ---------------------------------------------------------------
+     Úvodní animace (html.intro): zatímco se oddaluje logo (global.css), oddaluje se
+     i reliéf; pak vyjedou písmena nadpisu, vrstevnice, popisy vrcholů a text.
+     Časování: proměnné --intro-* v global.css.
+     Fill `backwards` = po skončení platí běžné styly (žádné přebíjení).
+     --------------------------------------------------------------- */
+  .hero__letters { display: inline-flex; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  .hero__letter { display: inline-block; }
+
+  :global(html.intro) .hero__relief { animation: intro-relief 1500ms cubic-bezier(0.25, 0.6, 0.2, 1) 80ms backwards; }
+  :global(html.intro) .hero__letter { animation: intro-letter 520ms cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--intro-title) + var(--i) * 30ms) backwards; }
+  :global(html.intro) .hero__eyebrow,
+  :global(html.intro) .hero__lead { animation: intro-fade 500ms var(--ease) var(--intro-text) backwards; }
+  :global(html.intro) .hero__contours { animation: intro-fade 700ms ease-out var(--intro-text) backwards; }
+  :global(html.intro) .place { animation: intro-place 380ms var(--ease) calc(var(--intro-text) + 150ms + var(--n, 0) * 45ms) backwards; }
+
+  @keyframes intro-relief {
+    from { transform: scale(1.18); }
+  }
+  @keyframes intro-letter {
+    from { transform: translateY(105%); }
+  }
+  @keyframes intro-fade {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes intro-place {
+    from { opacity: 0; transform: translate(-5px, 2px); }
   }
   @media (max-width: 40rem) {
     .hero { min-height: 88svh; }

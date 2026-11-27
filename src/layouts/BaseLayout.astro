@@ -3,6 +3,7 @@ import '@/styles/global.css';
 import { ClientRouter } from 'astro:transitions';
 import Header from '@/components/layout/Header.astro';
 import Footer from '@/components/layout/Footer.astro';
+import LogoMark from '@/components/layout/LogoMark.astro';
 import { HTML_LANG, type Locale } from '@/i18n/config';
 import { otherLocale, useTranslations } from '@/i18n/utils';
 import { getSite } from '@/lib/content';
@@ -13,9 +14,11 @@ interface Props {
   description?: string;
   /** Adresa této stránky ve druhém jazyce (pro přepínač a hreflang). */
   alternateHref: string;
+  /** Úvodní animace (jen úvodní stránka, jen první návštěva v relaci). */
+  intro?: boolean;
 }
 
-const { locale, title, description, alternateHref } = Astro.props;
+const { locale, title, description, alternateHref, intro = false } = Astro.props;
 const t = useTranslations(locale);
 const site = await getSite();
 const siteName = site.name;
@@ -44,6 +47,19 @@ const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
     <ClientRouter />
+    {intro && (
+      <script is:inline>
+        // Úvodní animace: jen při první návštěvě v relaci a bez omezeného pohybu.
+        // Třída se nastaví ještě před vykreslením, takže nic neblikne; po skončení se odebere.
+        try {
+          if (!sessionStorage.getItem('intro-played') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            sessionStorage.setItem('intro-played', '1');
+            document.documentElement.classList.add('intro');
+            setTimeout(() => document.documentElement.classList.remove('intro'), 2800);
+          }
+        } catch {}
+      </script>
+    )}
     <!-- Nastaví motiv před vykreslením, aby stránka neblikla -->
     <script is:inline>
       try {
@@ -55,6 +71,31 @@ const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
   <body>
     <a class="skip-link" href="#main">{t('nav.skip')}</a>
     <Header locale={locale} alternateHref={alternateHref} />
+    {intro && (
+      <>
+        <div class="intro-logo" aria-hidden="true"><LogoMark /></div>
+        <script is:inline>
+          // Úvodní animace „oddálení“: velké logo zakryje obrazovku a zmenší se přesně na místo loga v hlavičce.
+          // Bod, kolem kterého se zvětšuje, leží v plné části siluety (11, 17 v souřadnicích 24 × 24),
+          // nejbližší hrana je 3,8 jednotky daleko – z toho měřítko, aby plocha pokryla celé okno.
+          (function () {
+            if (!document.documentElement.classList.contains('intro')) return;
+            var mark = document.querySelector('.brand__mark');
+            var logo = document.querySelector('.intro-logo');
+            if (!mark || !logo) return;
+            var r = mark.getBoundingClientRect();
+            var unit = r.width / 24;
+            logo.style.left = r.left + 'px';
+            logo.style.top = r.top + 'px';
+            logo.style.width = r.width + 'px';
+            logo.style.height = r.height + 'px';
+            logo.style.transformOrigin = 11 * unit + 'px ' + 17 * unit + 'px';
+            var reach = Math.hypot(Math.max(r.left, innerWidth - r.left), Math.max(r.top, innerHeight - r.top));
+            logo.style.setProperty('--intro-scale', String(Math.ceil((reach / (3.8 * unit)) * 1.1)));
+          })();
+        </script>
+      </>
+    )}
     <main id="main" tabindex="-1">
       <slot />
     </main>

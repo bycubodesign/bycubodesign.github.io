@@ -37,6 +37,52 @@ a:hover { color: var(--color-accent); }
 
 ::selection { background: var(--color-accent); color: var(--color-accent-contrast); }
 
+/* ---------------------------------------------------------------
+   Úvodní animace (html.intro, jen první návštěva úvodní stránky, ~1,5 s)
+   1. obrazovku zakrývá obří logo, oddálí se a dosedne do hlavičky
+   2. do loga cvakne červený bod, složí se nadpis a zbytek stránky
+   Časování je v proměnných, komponenty je jen používají.
+   --------------------------------------------------------------- */
+:root {
+  --intro-zoom: 1050ms;   /* oddálení loga */
+  --intro-land: 1100ms;   /* logo dosedlo */
+  --intro-header: 1050ms; /* zbytek hlavičky */
+  --intro-title: 820ms;   /* písmena nadpisu */
+  --intro-text: 1150ms;   /* perex, vrstevnice */
+  --intro-page: 1350ms;   /* obsah pod úvodem */
+}
+
+.intro-logo { display: none; }
+html.intro .intro-logo {
+  display: block;
+  position: fixed;
+  z-index: 200;
+  color: var(--color-text);
+  pointer-events: none;
+  will-change: transform;
+  animation: intro-logo var(--intro-zoom) cubic-bezier(0.83, 0, 0.17, 1) 80ms both;
+}
+html.intro .intro-logo svg { display: block; width: 100%; height: 100%; }
+html.intro .intro-logo .logo-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: intro-dot 420ms cubic-bezier(0.3, 1.6, 0.5, 1) var(--intro-land) both;
+}
+@keyframes intro-logo {
+  from { transform: scale(var(--intro-scale, 400)); }
+  to { transform: scale(1); }
+}
+@keyframes intro-dot {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+html.intro main > :not(.hero),
+html.intro .footer { animation: intro-page 500ms var(--ease) var(--intro-page) backwards; }
+@keyframes intro-page {
+  from { opacity: 0; transform: translateY(16px); }
+}
+
 /* Rozvržení */
 .container {
   width: 100%;

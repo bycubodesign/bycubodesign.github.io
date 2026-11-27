@@ -19,7 +19,7 @@ const home = await getHome(locale);
 const shopLink = { href: site.shop, label: home.products.shopLabel };
 ---
 
-<BaseLayout locale={locale} alternateHref={localizedPath(otherLocale(locale), 'home')}>
+<BaseLayout locale={locale} alternateHref={localizedPath(otherLocale(locale), 'home')} intro>
   <ContourHero
     eyebrow={home.hero.eyebrow}
     title={site.name}

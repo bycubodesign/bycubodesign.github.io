@@ -1,0 +1,14 @@
+---
+/**
+ * Značka cubodesign: plná silueta dvou vrcholů a červený bod (slunce / vrcholový bod).
+ * Plná plocha umožňuje úvodní animaci „oddálení“ (logo zprvu zakrývá celou obrazovku).
+ * Geometrie je sdílená s úvodní animací (src/scripts/intro.ts → MARK).
+ */
+interface Props { size?: number; class?: string; dot?: boolean }
+const { size = 22, class: className, dot = true } = Astro.props;
+---
+
+<svg class={className} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+  <path d="M1 21 L8.5 7 L12.5 13.5 L15.5 9.5 L23 21 Z" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round" />
+  {dot && <circle class="logo-dot" cx="8.5" cy="3.4" r="2.1" fill="var(--color-accent)" />}
+</svg>
