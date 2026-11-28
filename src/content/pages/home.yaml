@@ -1,7 +1,7 @@
 cs:
   hero:
     eyebrow: Mapy · GIS · Design · Kartografie
-    lead: Mapové plakáty z reálných výškových dat a mapové komponenty pro weby. Navrženo a spočítáno GIS specialistou a zeměměřičem.
+    lead: Mám rád mapy, kartografii, GIS a design. Pod značkou cubodesign zkouším, jak z prostorových dat udělat něco hezkého.
   products:
     title: Produkty
     intro: Mapové plakáty k tisku a mapové komponenty pro weby. Vše ke stažení na Gumroadu.
@@ -15,15 +15,15 @@ cs:
         intro: Interaktivní mapy a hero sekce pro weby v Reactu a Frameru.
   map:
     title: Projekty na mapě
-    intro: Každý plakát začíná konkrétním místem. Vyberte bod na mapě nebo v seznamu.
+    intro: Každý plakát patří ke konkrétnímu místu.
 en:
   hero:
     eyebrow: Maps · GIS · Design · Cartography
-    lead: Map posters made from real elevation data, and map components for websites. Designed and computed by a GIS specialist and land surveyor.
+    lead: I like maps, cartography, GIS and design. Under the name cubodesign I try out ways to turn spatial data into something nice to look at.
   products:
     title: Products
     intro: Printable map posters and map components for websites. All available on Gumroad.
-    shopLabel: Everything on Gumroad
+    shopLabel: All on Gumroad
     groups:
       prints:
         title: Map posters
@@ -33,4 +33,4 @@ en:
         intro: Interactive maps and hero sections for React and Framer websites.
   map:
     title: Projects on the map
-    intro: Every poster starts with a real place. Pick a point on the map or in the list.
+    intro: Every poster belongs to a real place.
