@@ -3,6 +3,7 @@ title: Spatial Map Locator
 summary: An interactive store and branch locator for Framer. No API keys, with light and dark mode.
 group: components
 cover: ../../../assets/projects/framer-spatial-map-locator/cover.jpg
+thumb: ../../../assets/projects/framer-spatial-map-locator/thumb.jpg
 coverAlt: Preview of the Spatial Map Locator component with a branch map and list.
 gumroad: https://bycubodesign.gumroad.com/l/framer-spatial-map-locator
 demo: https://spicy-cantaloupe-767680.framer.app/

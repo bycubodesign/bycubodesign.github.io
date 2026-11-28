@@ -18,7 +18,7 @@ export const ui = {
     'project.back': 'Zpět na projekty',
     'project.buy': 'Na Gumroadu',
     'project.demo': 'Živé demo',
-    'project.location': 'Poloha',
+    'project.coordinates': 'Souřadnice',
     'footer.data': 'Reliéf: Terrain Tiles (Mapzen, AWS Open Data). Mapa: OpenFreeMap © OpenMapTiles © přispěvatelé OpenStreetMap.',
   },
   en: {
@@ -34,7 +34,7 @@ export const ui = {
     'project.back': 'Back to projects',
     'project.buy': 'On Gumroad',
     'project.demo': 'Live demo',
-    'project.location': 'Location',
+    'project.coordinates': 'Coordinates',
     'footer.data': 'Relief: Terrain Tiles (Mapzen, AWS Open Data). Map: OpenFreeMap © OpenMapTiles © OpenStreetMap contributors.',
   },
 } as const satisfies Record<Locale, Record<string, string>>;

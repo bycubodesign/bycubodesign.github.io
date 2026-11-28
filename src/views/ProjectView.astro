@@ -47,8 +47,8 @@ const divider = DIVIDERS[Math.abs(d.order) % DIVIDERS.length];
           {d.facts.map((f) => <div><dt class="label">{f.label}</dt><dd>{f.value}</dd></div>)}
           {d.location && (
             <div>
-              <dt class="label">{t('project.location')}</dt>
-              <dd class="coords">{d.location.label} · {d.location.lat.toFixed(4)}° N {d.location.lon.toFixed(4)}° E</dd>
+              <dt class="label">{t('project.coordinates')}</dt>
+              <dd class="coords">{d.location.lat.toFixed(4)}° N {d.location.lon.toFixed(4)}° E</dd>
             </div>
           )}
         </dl>

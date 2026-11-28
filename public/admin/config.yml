@@ -55,6 +55,7 @@ collections:
       - { name: group, label: Skupina, widget: select, i18n: duplicate, options: [{ label: Mapové plakáty, value: prints }, { label: Mapové komponenty, value: components }] }
       - { name: cover, label: Hlavní obrázek, widget: image, i18n: duplicate }
       - { name: coverAlt, label: Popis hlavního obrázku (pro nevidomé), widget: string, i18n: true }
+      - { name: thumb, label: Náhled na kartě (4 : 3, nepovinné), widget: image, required: false, i18n: duplicate, hint: Jen když se hlavní obrázek do malé karty nehodí. }
       - name: gallery
         label: Galerie
         widget: list

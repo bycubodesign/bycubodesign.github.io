@@ -6,7 +6,7 @@ cs:
   portrait: ../../assets/about/portrait.jpeg
   portraitAlt: Portrét autora v červeném světle, z profilu, se slunečními brýlemi.
   facts:
-    - label: Odkud jsem
+    - label: Žiju v
       value: Olomouc, Česko
       icon: pin
     - label: Obor
@@ -15,7 +15,7 @@ cs:
     - label: Co tvořím
       value: Mapové plakáty, mapové komponenty pro weby, vlastní generátor reliéfu
       icon: pen
-  toolsLabel: 'Nástroje:'
+  toolsLabel: Nástroje
   tools:
     - QGIS
     - JavaScript
@@ -24,9 +24,9 @@ cs:
     - React
     - Affinity
     - Framer
-  originTitle: 'Odkud jsem:'
-  originText: Jsem z Olomouce. Srdcem Ostravák.
-  linksTitle: 'Kde mě najdete:'
+  originTitle: Odkud jsem
+  originText: Srdcem Ostravák.
+  linksTitle: Kde mě najdete
 en:
   title: About
   statement: I just like maps.
@@ -44,7 +44,7 @@ en:
     - label: I make
       value: Map posters, map components for websites, my own relief generator
       icon: pen
-  toolsLabel: 'Tools:'
+  toolsLabel: Tools
   tools:
     - QGIS
     - JavaScript
@@ -53,6 +53,6 @@ en:
     - React
     - Affinity
     - Framer
-  originTitle: 'Where I am from:'
-  originText: I am from Olomouc. Ostrava in my heart.
-  linksTitle: 'Find me:'
+  originTitle: Where I am from
+  originText: Ostrava in my heart.
+  linksTitle: Find me

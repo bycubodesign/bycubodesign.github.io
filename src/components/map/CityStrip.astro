@@ -16,7 +16,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const src = (theme: string) => `${base}/maps/${c.name}-${theme}.svg`;
 ---
 
-<div class="strip" data-city-strip style="--progress: 0.5" aria-hidden="true">
+<div class="strip divider" data-city-strip style="--progress: 0.5" aria-hidden="true">
   <div class="strip__track">
     <img class="strip__img strip__img--light" src={src('light')} alt="" width={c.viewBox.width} height={c.viewBox.height} loading="lazy" decoding="async" />
     <img class="strip__img strip__img--dark" src={src('dark')} alt="" width={c.viewBox.width} height={c.viewBox.height} loading="lazy" decoding="async" />
@@ -32,7 +32,6 @@ const src = (theme: string) => `${base}/maps/${c.name}-${theme}.svg`;
   .strip {
     position: relative;
     height: clamp(9rem, 16vw, 15rem);
-    margin-block: var(--space-8);
     overflow: hidden;
     /* okraje se rozpouštějí do papíru */
     -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
@@ -79,7 +78,7 @@ const src = (theme: string) => `${base}/maps/${c.name}-${theme}.svg`;
     height: 12px;
     border-radius: 50%;
     background: var(--color-accent);
-    box-shadow: 0 0 0 3px var(--color-bg), 0 0 28px 8px var(--glow-accent);
+    box-shadow: 0 0 0 3px var(--color-bg);
   }
   .strip__label {
     padding: 3px 8px;

@@ -24,7 +24,7 @@ const gradient = `profile-fade-${p.id}`;
 const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
 ---
 
-<div class="profile" data-profile style="--reveal: 0" aria-hidden="true">
+<div class="profile divider" data-profile style="--reveal: 0" aria-hidden="true">
   <svg class="profile__svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
     <defs>
       <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
@@ -55,7 +55,6 @@ const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
   .profile {
     position: relative;
     height: clamp(7rem, 15vw, 13rem);
-    margin-block: var(--space-8);
     color: var(--color-text);
   }
 

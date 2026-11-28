@@ -117,6 +117,11 @@ html.theme-switching::view-transition-new(root) {
 }
 
 .section { padding-block: var(--section-gap); }
+/* Předěl (profil, městský pás) leží v mezeře mezi sekcemi, nepřidává k ní další:
+   sekcím kolem sebe ubere polovinu odsazení, takže rytmus je všude stejný. */
+.divider { margin-block: calc(var(--section-gap) * -0.5); }
+/* Poslední sekci odsazuje od patičky už patička sama (--section-gap) */
+main > .section:last-child { padding-bottom: 0; }
 
 /* Typografické role */
 .label {
@@ -194,17 +199,19 @@ a:focus-visible .arrow--out { transform: translate(2px, -2px); }
 .spot:hover,
 .spot:focus-visible { box-shadow: var(--shadow-glow); }
 
-/* Řádkový odkaz: jemně podbarvený řádek se světlem pod kurzorem, číslo a název do akcentu */
+/* Řádkový odkaz: stejný hover jako ostatní .spot (světlo pod kurzorem, červená záře,
+   zvednutí o 1 px), název do akcentu. Třídu .is-active nastavuje mapa při najetí na bod. */
 .row-link {
   position: relative;
   text-decoration: none;
   border-radius: var(--radius-sm);
   margin-inline: calc(-1 * var(--space-3));
   padding-inline: var(--space-3);
-  --spot-strength: 14%;
 }
 .row-link:hover,
-.row-link:focus-visible { background: color-mix(in srgb, var(--color-text) 4%, transparent); box-shadow: none; }
+.row-link:focus-visible,
+.is-active > .row-link { box-shadow: var(--shadow-glow); transform: translateY(-1px); }
+.is-active > .row-link::after { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .spot { transition: none; }

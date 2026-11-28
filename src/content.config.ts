@@ -16,6 +16,8 @@ const projects = defineCollection({
       group: z.enum(['prints', 'components']),
       cover: image(),
       coverAlt: z.string(),
+      /** Volitelný výřez pro malou kartu (4 : 3), když se hlavní obrázek do karty nehodí */
+      thumb: image().optional(),
       gallery: z.array(z.object({ src: image(), alt: z.string() })).default([]),
       gumroad: z.url(),
       demo: z.url().optional(),
