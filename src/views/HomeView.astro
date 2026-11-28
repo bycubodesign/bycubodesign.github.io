@@ -5,6 +5,7 @@ import ProductsSection from '@/components/project/ProductsSection.astro';
 import ProjectMap from '@/components/map/ProjectMap.astro';
 import AboutSection from '@/components/about/AboutSection.astro';
 import ProfileDivider from '@/components/map/ProfileDivider.astro';
+import CityStrip from '@/components/map/CityStrip.astro';
 import { getHome, getSite } from '@/lib/content';
 import { HTML_LANG, type Locale } from '@/i18n/config';
 import { localizedPath, otherLocale, useTranslations } from '@/i18n/utils';
@@ -38,6 +39,6 @@ const shopLink = { href: site.shop, label: home.products.shopLabel };
   />
   <ProfileDivider profile="mala-fatra" locale={locale} />
   <ProjectMap locale={locale} title={home.map.title} intro={home.map.intro} projects={projects} />
-  <ProfileDivider profile="tatry" locale={locale} />
+  <CityStrip city="olomouc-strip" locale={locale} />
   <AboutSection locale={locale} />
 </BaseLayout>

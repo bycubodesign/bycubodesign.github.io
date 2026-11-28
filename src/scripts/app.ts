@@ -3,6 +3,9 @@
  * proto se vše inicializuje na `astro:page-load` (první načtení i každá navigace).
  */
 import { initContourHero } from './contour-hero';
+import { initHeader } from './header';
+import { initBackToTop } from './back-to-top';
+import './spotlight';
 import { initLanguageSwitch, restoreScrollAfterLanguageSwitch } from './language';
 import { initProfiles } from './profile-scroll';
 import { initProjectMap, type MapPoint } from './project-map';
@@ -21,6 +24,8 @@ document.addEventListener('astro:after-swap', () => {
 
 document.addEventListener('astro:page-load', () => {
   const lang = document.documentElement.lang || 'cs';
+  initHeader();
+  initBackToTop();
   initThemeToggles();
   initLanguageSwitch();
   initProfiles();

@@ -17,14 +17,22 @@ export default defineConfig({
   base: BASE,
   trailingSlash: 'always',
   devToolbar: { enabled: false },
+  // Do 28. 11. 2026 byla výchozí čeština: staré adresy přesměrovat, ať nevzniknou mrtvé odkazy.
+  redirects: {
+    '/en': '/',
+    '/en/about': '/about',
+    '/en/projects/[slug]': '/projects/[slug]',
+    '/o-mne': '/cs/o-mne',
+    '/projekty/[slug]': '/cs/projekty/[slug]',
+  },
   i18n: {
-    defaultLocale: 'cs',
-    locales: ['cs', 'en'],
+    defaultLocale: 'en',
+    locales: ['en', 'cs'],
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
     sitemap({
-      i18n: { defaultLocale: 'cs', locales: { cs: 'cs-CZ', en: 'en-US' } },
+      i18n: { defaultLocale: 'en', locales: { en: 'en-US', cs: 'cs-CZ' } },
     }),
   ],
 });

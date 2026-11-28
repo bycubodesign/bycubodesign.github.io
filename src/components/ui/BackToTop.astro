@@ -1,0 +1,39 @@
+---
+/** Tlačítko „nahoru“: objeví se po odscrollování o víc než jednu výšku okna (src/scripts/back-to-top.ts). */
+import Icon from './Icon.astro';
+import type { Locale } from '@/i18n/config';
+import { useTranslations } from '@/i18n/utils';
+
+interface Props { locale: Locale }
+const t = useTranslations(Astro.props.locale);
+---
+
+<button class="to-top spot" type="button" data-to-top aria-label={t('nav.top')} title={t('nav.top')}>
+  <Icon name="arrow-up" size="20" />
+</button>
+
+<style>
+  .to-top {
+    position: fixed;
+    right: max(var(--page-margin), env(safe-area-inset-right));
+    bottom: max(var(--space-6), env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-bg);
+    color: var(--color-text);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity 300ms var(--ease), transform 300ms var(--ease), color 300ms var(--ease), border-color 300ms var(--ease);
+  }
+  .to-top:global(.is-visible) { opacity: 1; transform: none; pointer-events: auto; }
+  .to-top:global(.is-visible):hover, .to-top:focus-visible { color: var(--color-accent); border-color: var(--color-accent); transform: translateY(-2px); }
+  .to-top :global(svg) { transition: transform 300ms var(--ease); }
+  .to-top:hover :global(svg) { transform: translateY(-2px); }
+</style>

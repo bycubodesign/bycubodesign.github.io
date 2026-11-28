@@ -7,9 +7,9 @@ coverAlt: Preview of the Spatial Map Locator component with a branch map and lis
 gumroad: https://bycubodesign.gumroad.com/l/framer-spatial-map-locator
 demo: https://spicy-cantaloupe-767680.framer.app/
 facts:
-  - { label: Platform, value: Framer }
-  - { label: Features, value: multiple locations, light and dark mode, satellite layer }
-  - { label: API keys, value: none required }
+  - { label: Platform, value: "Framer" }
+  - { label: Features, value: "multiple locations, light and dark mode, satellite layer" }
+  - { label: API keys, value: "none required" }
 order: 11
 ---
 

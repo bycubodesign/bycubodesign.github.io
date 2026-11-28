@@ -112,5 +112,43 @@ export const CITY = {
   center: { lat: 49.5937, lon: 17.2508 },
   widthKm: 2.7,
   heightKm: 1.8,
+  coreRadius: 200,
   viewBox: { width: 600, height: 400 },
 };
+
+/**
+ * Městské pásy (předěly sekcí): široký výřez centra města, uprostřed výrazné místo.
+ * Jen města, kde Kuba byl. Polohy dominant ověřené v OpenStreetMap.
+ */
+export const CITY_STRIPS = [
+  {
+    name: 'olomouc-strip',
+    label: { cs: 'Olomouc', en: 'Olomouc' },
+    landmark: { cs: 'Horní náměstí', en: 'Upper Square' },
+    center: { lat: 49.5937, lon: 17.2508 },
+    widthKm: 4.8,
+    heightKm: 0.8,
+    coreRadius: 280,
+    viewBox: { width: 1800, height: 300 },
+  },
+  {
+    name: 'viden',
+    label: { cs: 'Vídeň', en: 'Vienna' },
+    landmark: { cs: 'Stephansplatz', en: 'Stephansplatz' },
+    center: { lat: 48.2085, lon: 16.3725 },
+    widthKm: 4.8,
+    heightKm: 0.8,
+    coreRadius: 280,
+    viewBox: { width: 1800, height: 300 },
+  },
+  {
+    name: 'luzern',
+    label: { cs: 'Lucern', en: 'Lucerne' },
+    landmark: { cs: 'Kapellbrücke', en: 'Chapel Bridge' },
+    center: { lat: 47.0518, lon: 8.3077 },
+    widthKm: 4.8,
+    heightKm: 0.8,
+    coreRadius: 280,
+    viewBox: { width: 1800, height: 300 },
+  },
+];

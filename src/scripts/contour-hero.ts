@@ -1,16 +1,48 @@
 /**
  * Živé vrstevnice nad stínovaným reliéfem v hero sekci.
  *
- * Výkon: nic se nepočítá v prohlížeči. Vrstevnice (několik fází posunu hladin) připraví
- * `npm run terrain` jako SVG cesty. Animace = dvě plátna, která se střídavě překreslí
- * jednou za cyklus a prolnou přes CSS opacity (GPU). Pohyb kurzoru mění jen text
- * souřadnic a polohu zaměřovače (transform), plátno se při něm nepřekresluje.
+ * Výkon: vrstevnice (několik fází posunu hladin) připraví `npm run terrain` jako SVG cesty.
+ * Parsování i kreslení běží ve Web Workeru (OffscreenCanvas), hlavní vlákno jen přepíná
+ * průhlednost dvou pláten (GPU) – scroll tak nezadrhává. Bez OffscreenCanvas se kreslí
+ * na stránce stejnou třídou. Pohyb kurzoru mění jen text souřadnic a transform zaměřovače.
  */
+import { ContourRenderer, type ContourPhase, type Layout } from './contour-renderer';
 
-interface ContourData {
-  width: number;
-  height: number;
-  phases: { normal: string; index: string }[];
+/** Stejné rozhraní pro worker i kreslení na stránce. */
+interface Painter {
+  layout(l: Layout): void;
+  colors(c: { contour: string; index: string }): void;
+  draw(canvas: number, phase: number): void;
+}
+
+async function createPainter(canvases: HTMLCanvasElement[], url: string): Promise<{ painter: Painter; phases: number }> {
+  if ('transferControlToOffscreen' in HTMLCanvasElement.prototype && typeof Worker !== 'undefined') {
+    const worker = new Worker(new URL('./contour-worker.ts', import.meta.url), { type: 'module' });
+    const offscreen = canvases.map((c) => c.transferControlToOffscreen());
+    const phases = await new Promise<number>((resolve) => {
+      worker.onmessage = (e) => e.data?.type === 'ready' && resolve(e.data.phases);
+      worker.postMessage({ type: 'init', canvases: offscreen, url }, offscreen);
+    });
+    return {
+      phases,
+      painter: {
+        layout: (layout) => worker.postMessage({ type: 'layout', layout }),
+        colors: (colors) => worker.postMessage({ type: 'colors', colors }),
+        draw: (canvas, phase) => worker.postMessage({ type: 'draw', canvas, phase }),
+      },
+    };
+  }
+  const renderer = new ContourRenderer(canvases);
+  const data = (await fetch(url).then((r) => r.json())) as { phases: ContourPhase[] };
+  renderer.setPhases(data.phases);
+  return {
+    phases: data.phases.length,
+    painter: {
+      layout: (l) => renderer.setLayout(l),
+      colors: (c) => renderer.setColors(c),
+      draw: (canvas, phase) => renderer.draw(canvas, phase),
+    },
+  };
 }
 
 interface TerrainMeta {
@@ -46,12 +78,12 @@ export async function initContourHero(root: HTMLElement, opts: ContourHeroOption
   const crosshair = root.querySelector<HTMLElement>('[data-crosshair]');
   if (canvases.length < 2) return;
 
-  const [meta, data] = await Promise.all([
+  const contoursUrl = new URL(`${opts.source}-contours.json`, location.href).href;
+  const [meta, { painter, phases }] = await Promise.all([
     fetch(`${opts.source}.json`).then((r) => r.json() as Promise<TerrainMeta>),
-    fetch(`${opts.source}-contours.json`).then((r) => r.json() as Promise<ContourData>),
+    createPainter(canvases, contoursUrl),
   ]);
-  const paths = data.phases.map((p) => ({ normal: new Path2D(p.normal), index: new Path2D(p.index) }));
-  const { width: w, height: h } = data;
+  const { width: w, height: h } = meta; // grid vrstevnic = grid v hero.json
 
   // --- Transformace grid → obrazovka (stejně jako object-fit: cover, střed) ---
   let cssW = 0, cssH = 0, dpr = 1, scale = 1, ox = 0, oy = 0;
@@ -65,10 +97,7 @@ export async function initContourHero(root: HTMLElement, opts: ContourHeroOption
     scale = s * (iw / w);
     ox = (cssW - iw * s) * focus.x;
     oy = (cssH - ih * s) * focus.y;
-    for (const c of canvases) {
-      c.width = Math.round(cssW * dpr);
-      c.height = Math.round(cssH * dpr);
-    }
+    painter.layout({ cssW, cssH, dpr, scale, ox, oy });
     if (places) {
       places.style.setProperty('--map-x', `${ox}px`);
       places.style.setProperty('--map-y', `${oy}px`);
@@ -77,43 +106,27 @@ export async function initContourHero(root: HTMLElement, opts: ContourHeroOption
     }
   };
 
-  let colors = { contour: '', index: '' };
   const readColors = () => {
     const css = getComputedStyle(document.documentElement);
-    colors = { contour: css.getPropertyValue('--color-contour').trim(), index: css.getPropertyValue('--color-contour-index').trim() };
-  };
-
-  const draw = (canvas: HTMLCanvasElement, phase: number) => {
-    const ctx = canvas.getContext('2d')!;
-    const p = paths[phase % paths.length];
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.setTransform(dpr * scale, 0, 0, dpr * scale, dpr * ox, dpr * oy);
-    ctx.lineJoin = 'round';
-    ctx.strokeStyle = colors.contour;
-    ctx.lineWidth = 0.9 / scale;
-    ctx.stroke(p.normal);
-    ctx.strokeStyle = colors.index;
-    ctx.lineWidth = 1.5 / scale;
-    ctx.stroke(p.index);
+    painter.colors({ contour: css.getPropertyValue('--color-contour').trim(), index: css.getPropertyValue('--color-contour-index').trim() });
   };
 
   // --- Animace: střídání dvou pláten ---
   let phase = 0, front = 0;
   const redrawAll = () => {
-    draw(canvases[front], phase);
-    draw(canvases[1 - front], phase + 1);
+    painter.draw(front, phase);
+    painter.draw(1 - front, phase + 1);
   };
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   let visible = true;
   const step = () => {
     if (visible && !reduceMotion.matches && !document.hidden) {
-      phase = (phase + 1) % paths.length;
+      phase = (phase + 1) % phases;
       front = 1 - front;
       canvases[front].classList.add('is-front');
       canvases[1 - front].classList.remove('is-front');
       // zadní plátno připravit na další fázi až po skončení prolnutí
-      window.setTimeout(() => draw(canvases[1 - front], phase + 1), CYCLE_MS * 0.6);
+      window.setTimeout(() => painter.draw(1 - front, phase + 1), CYCLE_MS * 0.6);
     }
   };
 
@@ -156,8 +169,8 @@ export async function initContourHero(root: HTMLElement, opts: ContourHeroOption
   document.addEventListener('themechange', onTheme);
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', onTheme);
 
-  readColors();
   layout();
+  readColors();
   canvases[front].classList.add('is-front');
   redrawAll();
   root.dataset.ready = 'true';

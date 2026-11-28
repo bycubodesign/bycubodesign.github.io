@@ -26,7 +26,7 @@ const href = localizedPath(locale, 'projects', projectSlug(project));
 
 <style>
   .card__link { display: grid; gap: var(--space-2); text-decoration: none; }
-  .card__frame { position: relative; overflow: hidden; border: var(--border); background: var(--color-surface); }
+  .card__frame { position: relative; overflow: hidden; border: var(--border); border-radius: var(--radius-md); background: var(--color-surface); }
   /* Ořezové značky v rozích jako na tiskovém archu – objeví se při najetí */
   .card__frame::before {
     content: '';
@@ -57,7 +57,10 @@ const href = localizedPath(locale, 'projects', projectSlug(project));
     object-fit: cover;
     transition: transform 500ms var(--ease);
   }
+  .card__frame { transition: box-shadow 400ms var(--ease), transform 400ms var(--ease); }
   .card__link:hover .card__image { transform: scale(1.05); }
+  /* červené podsvícení karty při najetí */
+  .card__link:hover .card__frame, .card__link:focus-visible .card__frame { box-shadow: 0 18px 40px -18px var(--glow-accent); transform: translateY(-3px); }
   .card__meta {
     position: relative;
     display: flex;

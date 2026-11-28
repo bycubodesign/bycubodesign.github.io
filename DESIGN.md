@@ -52,7 +52,7 @@ Jedna rodina: **Schibsted Grotesk** (variabilní, self-hosted přes Fontsource, 
 
 ## Tvar a hloubka
 
-Rádius 0. Žádné stíny. Hloubku dělají linky a reliéf, ne vrženy stín.
+Jemné zaoblení: 4 px (štítky), 8 px (tlačítka, čipy), 12 px (karty, mapky, ikony), 18 px (fotka, velká mapa). Stíny jen jako červené podsvícení (--shadow-glow) při najetí a u fotky.
 
 ## Komponenty
 
@@ -86,3 +86,19 @@ Rádius 0. Žádné stíny. Hloubku dělají linky a reliéf, ne vrženy stín.
 - Karty projektů: malé, obrázek 4 : 3, 4 sloupce na desktopu, 3 na menším desktopu, 2 na tabletu a mobilu.
 - Navigační mapa: MapLibre GL, styl OpenFreeMap Positron / Dark (bez API klíče) a nad ním stínovaný reliéf z Terrain Tiles. Body v akcentu se štítkem, propojené se seznamem.
 - Ikony: žádná sada, jen pár vlastních SVG s tahem 1,5 px. Žádné emoji.
+
+## Doplňky (28. 11. 2026)
+
+- **Logo**: plná silueta dvou vrcholů s červeným bodem. Hover: bod zapadne za vrchol a vyjde, hora se lehce nadechne. Úvodní animace logo oddálí z celé obrazovky.
+- **Hlavička**: nahoře průhledná, mapa se pod ní jen jemně rozpouští do papíru; po odscrollování plná výplň a linka. Bez rozostření pozadí (výkon).
+- **Ikony**: vlastní čárová sada (tah 1,6, zaoblené konce) – navigace (plakát, mapa, osoba), fakta v O mně (špendlík, kompas, pero, nástroj, v akcentu). Šipky odkazů jako SVG.
+- **Předěly – hover na vrcholu**: bod se zvětší s prstencem, název do akcentu a od okraje k vrcholu se natáhne čárkovaná výšková hladina s hodnotou.
+- **Červené světlo**: z portrétu se do stránky jemně rozlévá červený odlesk (ve tmavém režimu výraznější), odkaz na podsvícení fotky.
+- **Šipka nahoru**: čtverec s linkou, objeví se po odscrollování o výšku okna, výplň v akcentu stoupá zdola.
+
+## Doplňky (28. 11. 2026, odpoledne)
+
+- **Hover**: světlo pod kurzorem – v prvku se rozsvítí měkká červená skvrna, která sleduje kurzor, a prvek dostane jemnou červenou záři a zvedne se o 1–2 px. Platí pro tlačítka, ikony sítí, šipku nahoru a řádky u mapy. Karty: zvednutí a červené podsvícení obrázku.
+- **Červené světlo** jako podpis značky: nad Lysou horou v úvodu (pomalu dýchá), za Pradědem v patičce (slunce zapadající za hřeben), u fotky, u bodu v městském pásu.
+- **Městské pásy**: výřez centra města z OSM (úvodní stránka Olomouc, v detailech Vídeň a Lucern) ve figure-ground stylu v paletě webu – zástavba šedá na papíře, voda a zeleň jen tónovaný papír, historické jádro kolem hlavního místa s jemným červeným nádechem, okraje rozpuštěné do pozadí, při scrollu pomalu ujíždí do strany, červený bod se září u dominanty.
+- Ikona Nástroje: `</>`.

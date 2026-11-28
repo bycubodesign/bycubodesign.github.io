@@ -3,6 +3,8 @@ import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProfileDivider from '@/components/map/ProfileDivider.astro';
+import CityStrip from '@/components/map/CityStrip.astro';
+import Arrow from '@/components/ui/Arrow.astro';
 import type { Locale } from '@/i18n/config';
 import { localizedPath, otherLocale, useTranslations } from '@/i18n/utils';
 import { projectSlug, type Project } from '@/scripts/projects';
@@ -14,6 +16,14 @@ const { Content } = await render(project);
 const d = project.data;
 const slug = projectSlug(project);
 const back = `${localizedPath(locale, 'home')}#${d.group}`;
+// Předěl pod projektem se střídá: hory a města, kde jsem byl (podle pořadí projektu)
+const DIVIDERS = [
+  { kind: 'profile', id: 'moher' },
+  { kind: 'city', id: 'viden' },
+  { kind: 'profile', id: 'tatry' },
+  { kind: 'city', id: 'luzern' },
+] as const;
+const divider = DIVIDERS[Math.abs(d.order) % DIVIDERS.length];
 ---
 
 <BaseLayout
@@ -24,7 +34,7 @@ const back = `${localizedPath(locale, 'home')}#${d.group}`;
 >
   <article class="section">
     <div class="container grid project">
-      <a class="label project__back" href={back}><span class="back-arrow" aria-hidden="true">←</span> {t('project.back')}</a>
+      <a class="label project__back" href={back}><span class="back-arrow"><Arrow dir="back" /></span> {t('project.back')}</a>
       <h1 class="project__title">{d.title}</h1>
 
       <figure class="project__cover">
@@ -43,8 +53,8 @@ const back = `${localizedPath(locale, 'home')}#${d.group}`;
           )}
         </dl>
         <p class="project__actions">
-          <a class="button" href={d.gumroad} target="_blank" rel="noopener">{t('project.buy')} <span class="arrow" aria-hidden="true">↗</span></a>
-          {d.demo && <a class="button button--quiet" href={d.demo} target="_blank" rel="noopener">{t('project.demo')} <span class="arrow" aria-hidden="true">↗</span></a>}
+          <a class="button spot" href={d.gumroad} target="_blank" rel="noopener">{t('project.buy')} <Arrow /></a>
+          {d.demo && <a class="button button--quiet spot" href={d.demo} target="_blank" rel="noopener">{t('project.demo')} <Arrow /></a>}
         </p>
       </div>
 
@@ -55,7 +65,7 @@ const back = `${localizedPath(locale, 'home')}#${d.group}`;
       )}
     </div>
   </article>
-  <ProfileDivider profile="moher" locale={locale} />
+  {divider.kind === 'city' ? <CityStrip city={divider.id} locale={locale} /> : <ProfileDivider profile={divider.id} locale={locale} />}
 </BaseLayout>
 
 <style>
@@ -70,7 +80,7 @@ const back = `${localizedPath(locale, 'home')}#${d.group}`;
     border-bottom: var(--rule);
   }
   .project__cover { grid-column: 1 / span 6; }
-  .project__cover :global(img), .project__gallery :global(img) { width: 100%; border: var(--border); }
+  .project__cover :global(img), .project__gallery :global(img) { width: 100%; border: var(--border); border-radius: var(--radius-md); }
   .project__side { grid-column: 8 / -1; display: grid; align-content: start; gap: var(--space-8); }
   .project__body { font-size: var(--text-lg); line-height: var(--leading-snug); max-width: var(--measure); display: grid; gap: var(--space-4); }
   .project__facts { display: grid; border-top: var(--rule); }
@@ -82,11 +92,8 @@ const back = `${localizedPath(locale, 'home')}#${d.group}`;
   .back-arrow { transition: transform 300ms var(--ease); }
   .project__back:hover .back-arrow { transform: translateX(-4px); }
 
-  /* Tlačítko: akcent se nalije zleva */
+  /* Tlačítko: tuš se zaoblením; při najetí se pod kurzorem rozsvítí červené světlo (.spot) */
   .button {
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
@@ -96,21 +103,13 @@ const back = `${localizedPath(locale, 'home')}#${d.group}`;
     color: var(--color-bg);
     font-weight: var(--weight-medium);
     text-decoration: none;
-    border: 2px solid var(--color-text);
-    transition: color 300ms var(--ease), border-color 300ms var(--ease);
+    border: 1px solid var(--color-text);
+    border-radius: var(--radius-sm);
+    --spot-strength: 55%;
   }
-  .button::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--color-accent);
-    transform: translateX(-101%);
-    transition: transform 420ms var(--ease);
-  }
-  .button:hover { border-color: var(--color-accent); color: var(--color-accent-contrast); }
-  .button:hover::before { transform: translateX(0); }
-  .button--quiet { background: transparent; color: var(--color-text); }
+  .button:hover, .button:focus-visible { color: var(--color-bg); transform: translateY(-1px); }
+  .button--quiet { background: transparent; color: var(--color-text); border-color: var(--color-border-strong); --spot-strength: 18%; }
+  .button--quiet:hover, .button--quiet:focus-visible { color: var(--color-text); border-color: var(--color-accent); }
 
   @media (max-width: 48rem) {
     .project__cover, .project__side { grid-column: 1 / -1; }

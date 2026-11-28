@@ -6,9 +6,9 @@ cover: ../../../assets/projects/nomad-planner/cover.png
 coverAlt: Preview of the Nomad-Planner hero section with an interactive route on a map.
 gumroad: https://bycubodesign.gumroad.com/l/nomad-planner
 facts:
-  - { label: Stack, value: React, Tailwind CSS, Canvas (60 FPS) }
-  - { label: For, value: trip planners, travel-tech, navigation apps }
-  - { label: Includes, value: full source code }
+  - { label: Stack, value: "React, Tailwind CSS, Canvas (60 FPS)" }
+  - { label: For, value: "trip planners, travel-tech, navigation apps" }
+  - { label: Includes, value: "full source code" }
 order: 10
 ---
 

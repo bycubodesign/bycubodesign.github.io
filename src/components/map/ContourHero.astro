@@ -21,7 +21,7 @@ const letters = [...title];
     <canvas class="hero__contours"></canvas>
     <canvas class="hero__contours"></canvas>
 
-    <ul class="hero__places" data-places>
+    <ul class="hero__places" data-places style={`--gx:${meta.places[0].x};--gy:${meta.places[0].y}`}>
       {meta.places.map((p, i) => (
         <li class:list={['place', `place--${p.kind}`]} style={`--x:${p.x};--y:${p.y};--n:${i}`}>
           <span class="place__mark"></span>
@@ -53,7 +53,9 @@ const letters = [...title];
     isolation: isolate;
     display: flex;
     align-items: flex-end;
-    min-height: min(calc(100svh - 3.5rem), 62rem);
+    /* mapa začíná až pod průhlednou hlavičkou (výšku hlavičky měří src/scripts/header.ts) */
+    margin-top: calc(-1 * var(--header-h, 3.5rem));
+    min-height: min(100svh, 64rem);
   }
 
   /* Mapa přes celé hero, dole se rozpouští do papíru – nadpis leží v ní */
@@ -80,6 +82,31 @@ const letters = [...title];
 
   /* Popisy vrcholů: poloha v mapě přepočtená podle object-fit (proměnné nastavuje skript) */
   .hero__places { list-style: none; margin: 0; padding: 0; }
+  /* Červené světlo nad hlavním vrcholem – „západ slunce“ na Lysé hoře, barva značky.
+     Pomalu dýchá; poloha se počítá stejně jako u popisků. */
+  .hero__places::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--map-x, 0px) + var(--map-w, 100%) * var(--gx));
+    top: calc(var(--map-y, 0px) + var(--map-h, 100%) * var(--gy));
+    width: min(60vmin, 34rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) var(--hero-glow, 16%), transparent), transparent);
+    pointer-events: none;
+    animation: hero-glow 7s ease-in-out infinite alternate;
+  }
+  :global(:root[data-theme='dark']) .hero__places { --hero-glow: 26%; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .hero__places { --hero-glow: 26%; }
+  }
+  @keyframes hero-glow {
+    from { opacity: 0.7; transform: translate(-50%, -50%) scale(0.94); }
+    to { opacity: 1; transform: translate(-50%, -50%) scale(1.04); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero__places::before { animation: none; }
+  }
   .place {
     position: absolute;
     left: calc(var(--map-x, 0px) + var(--map-w, 100%) * var(--x));
@@ -139,6 +166,7 @@ const letters = [...title];
     padding: 3px 7px;
     background: var(--color-text);
     color: var(--color-bg);
+    border-radius: var(--radius-xs);
     font-size: var(--text-xs);
     white-space: pre;
   }
@@ -175,7 +203,10 @@ const letters = [...title];
      Časování: proměnné --intro-* v global.css.
      Fill `backwards` = po skončení platí běžné styly (žádné přebíjení).
      --------------------------------------------------------------- */
-  .hero__letters { display: inline-flex; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+  /* Písmena vyjíždějí zpod spodní hrany. Ořez platí jen během animace a s rezervou pro
+     dotahy (g, j, y), jinak by se spodek písmen usekl. */
+  .hero__letters { display: inline-flex; padding-bottom: 0.3em; margin-bottom: -0.3em; }
+  :global(html.intro) .hero__letters { overflow: hidden; }
   .hero__letter { display: inline-block; }
 
   :global(html.intro) .hero__relief { animation: intro-relief 1500ms cubic-bezier(0.25, 0.6, 0.2, 1) 80ms backwards; }
@@ -189,7 +220,7 @@ const letters = [...title];
     from { transform: scale(1.18); }
   }
   @keyframes intro-letter {
-    from { transform: translateY(105%); }
+    from { transform: translateY(140%); }
   }
   @keyframes intro-fade {
     from { opacity: 0; transform: translateY(8px); }
@@ -198,7 +229,7 @@ const letters = [...title];
     from { opacity: 0; transform: translate(-5px, 2px); }
   }
   @media (max-width: 40rem) {
-    .hero { min-height: 88svh; }
+    .hero { min-height: 92svh; }
     .place__elevation { display: none; }
     .place:not(:first-child):not(.place--town) .place__name { display: none; }
   }

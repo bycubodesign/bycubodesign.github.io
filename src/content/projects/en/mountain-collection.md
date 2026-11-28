@@ -8,8 +8,8 @@ gallery:
   - { src: ../../../assets/projects/mountain-collection/wall.jpg, alt: Three framed posters side by side on a wall. }
 gumroad: https://bycubodesign.gumroad.com/l/mountain-maps
 facts:
-  - { label: Includes, value: Matterhorn, High Tatras, Tre Cime di Lavaredo }
-  - { label: Files, value: 15 print-ready PNGs (5 per poster) }
+  - { label: Includes, value: "Matterhorn, High Tatras, Tre Cime di Lavaredo" }
+  - { label: Files, value: "15 print-ready PNGs (5 per poster)" }
 order: 4
 ---
 

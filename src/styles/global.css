@@ -145,33 +145,48 @@ html.intro .footer { animation: intro-page 500ms var(--ease) var(--intro-page) b
   display: inline-block;
   transition: transform 300ms var(--ease);
 }
-a:hover .arrow,
-a:focus-visible .arrow { transform: translate(3px, -3px); }
+a:hover .arrow--out,
+a:focus-visible .arrow--out { transform: translate(2px, -2px); }
 
-/* Řádkový odkaz: při najetí se řádek zaplní tuší zleva, text se obrátí */
-.row-link {
+/*
+ * Světlo pod kurzorem (.spot): při najetí se v prvku rozsvítí měkká červená skvrna,
+ * která sleduje kurzor (--mx, --my nastavuje src/scripts/spotlight.ts), a prvek
+ * dostane jemnou červenou záři – stejné podsvícení jako na portrétu.
+ */
+.spot {
   position: relative;
   isolation: isolate;
-  text-decoration: none;
-  transition: color 300ms var(--ease), padding 300ms var(--ease);
+  overflow: hidden;
+  transition: transform 300ms var(--ease), box-shadow 300ms var(--ease), border-color 300ms var(--ease), color 300ms var(--ease), background-color 300ms var(--ease);
 }
-.row-link::before {
+.spot::after {
   content: '';
   position: absolute;
-  inset: 0 calc(-1 * var(--space-3));
+  inset: 0;
   z-index: -1;
-  background: var(--color-text);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 420ms var(--ease);
+  border-radius: inherit;
+  background: radial-gradient(160px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--color-accent) var(--spot-strength, 28%), transparent), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms var(--ease);
+  pointer-events: none;
+}
+.spot:hover::after,
+.spot:focus-visible::after { opacity: 1; }
+.spot:hover,
+.spot:focus-visible { box-shadow: var(--shadow-glow); }
+
+/* Řádkový odkaz: jemně podbarvený řádek se světlem pod kurzorem, číslo a název do akcentu */
+.row-link {
+  position: relative;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  margin-inline: calc(-1 * var(--space-3));
+  padding-inline: var(--space-3);
+  --spot-strength: 14%;
 }
 .row-link:hover,
-.row-link:focus-visible { color: var(--color-bg); }
-.row-link:hover::before,
-.row-link:focus-visible::before { transform: scaleX(1); }
-.row-link:hover *,
-.row-link:focus-visible * { color: inherit; }
+.row-link:focus-visible { background: color-mix(in srgb, var(--color-text) 4%, transparent); box-shadow: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .row-link::before { transition: none; }
+  .spot { transition: none; }
 }

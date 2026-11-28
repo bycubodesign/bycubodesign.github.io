@@ -55,7 +55,14 @@
   --measure: 38rem;  /* délka řádku textu ~65 znaků */
 
   /* Tvar a pohyb */
-  --radius: 0;
+  /* Zaoblení: jemné, větší plochy víc */
+  --radius-xs: 4px;   /* štítky, popisky v mapě */
+  --radius-sm: 8px;   /* tlačítka, čipy */
+  --radius-md: 12px;  /* karty, mapky, ikony */
+  --radius-lg: 18px;  /* fotka, velká mapa */
+  /* Červené světlo značky (podsvícení jako na portrétu) */
+  --glow-accent: color-mix(in srgb, var(--color-accent) 55%, transparent);
+  --shadow-glow: 0 10px 34px -12px var(--glow-accent);
   --border: 1px solid var(--color-border);
   --rule: 2px solid var(--color-border-strong);
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);

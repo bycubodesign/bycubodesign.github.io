@@ -9,10 +9,10 @@ gallery:
   - { src: ../../../assets/projects/tre-cime-di-lavaredo/detail.jpg, alt: Detail růžového reliéfu Dolomit. }
 gumroad: https://bycubodesign.gumroad.com/l/tre-cime-map-print
 facts:
-  - { label: Místo, value: Tre Cime di Lavaredo, Sextenské Dolomity, Itálie }
-  - { label: Barvy, value: růžová enrosadira, šalvějová zeleň, fialové stíny }
-  - { label: Soubory, value: 5 tiskových PNG, 2:3 · 3:4 · 4:5 · ISO A · 5:7 }
-  - { label: Největší tisk, value: 24 × 36″ (60 × 90 cm) }
+  - { label: Místo, value: "Tre Cime di Lavaredo, Sextenské Dolomity, Itálie" }
+  - { label: Barvy, value: "růžová enrosadira, šalvějová zeleň, fialové stíny" }
+  - { label: Soubory, value: "5 tiskových PNG, 2:3 · 3:4 · 4:5 · ISO A · 5:7" }
+  - { label: Největší tisk, value: "24 × 36″ (60 × 90 cm)" }
 location: { lat: 46.6187, lon: 12.3025, label: Tre Cime di Lavaredo }
 order: 3
 ---

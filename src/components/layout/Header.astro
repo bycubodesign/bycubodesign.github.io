@@ -2,6 +2,7 @@
 import ThemeToggle from './ThemeToggle.astro';
 import LanguageSwitch from './LanguageSwitch.astro';
 import LogoMark from './LogoMark.astro';
+import Icon, { type IconName } from '@/components/ui/Icon.astro';
 import type { Locale } from '@/i18n/config';
 import { localizedPath, useTranslations } from '@/i18n/utils';
 import { getSite } from '@/lib/content';
@@ -13,13 +14,13 @@ const home = localizedPath(locale, 'home');
 const site = await getSite();
 
 const items = [
-  { href: `${home}#products`, label: t('nav.products') },
-  { href: `${home}#map`, label: t('nav.map') },
-  { href: localizedPath(locale, 'about'), label: t('nav.about') },
-];
+  { href: `${home}#products`, label: t('nav.products'), icon: 'frame' },
+  { href: `${home}#map`, label: t('nav.map'), icon: 'map' },
+  { href: localizedPath(locale, 'about'), label: t('nav.about'), icon: 'user' },
+] satisfies { href: string; label: string; icon: IconName }[];
 ---
 
-<header class="header">
+<header class="header" data-header>
   <div class="container header__inner">
     <a class="brand" href={home}>
       <LogoMark class="brand__mark" />
@@ -27,7 +28,7 @@ const items = [
     </a>
     <nav aria-label={t('nav.menu')}>
       <ul class="nav">
-        {items.map((i) => <li><a href={i.href}>{i.label}</a></li>)}
+        {items.map((i) => <li><a href={i.href}><Icon name={i.icon} class="nav__icon" />{i.label}</a></li>)}
       </ul>
     </nav>
     <div class="tools">
@@ -38,15 +39,31 @@ const items = [
 </header>
 
 <style>
+  /*
+   * Nahoře stránky je hlavička průhledná a pod ní se mapa jen jemně rozpouští do papíru.
+   * Po odscrollování (třída .is-scrolled, nastavuje src/scripts/header.ts) dostane plnou výplň
+   * a linku. Plná barva místo rozostření pozadí = plynulejší scroll.
+   */
   .header {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: color-mix(in srgb, var(--color-bg) 92%, transparent);
-    backdrop-filter: blur(8px);
-    border-bottom: var(--border);
+    border-bottom: 1px solid transparent;
+    transition: background-color 300ms var(--ease), border-color 300ms var(--ease);
   }
-  /* Úvodní animace: logo dosedá z oddálení (src/scripts/intro.ts), ostatní prvky hlavičky se jen objeví */
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 -1.5rem;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--color-bg) 85%, transparent), transparent);
+    transition: opacity 300ms var(--ease);
+  }
+  .header:global(.is-scrolled) { background: var(--color-bg); border-bottom-color: var(--color-border); }
+  .header:global(.is-scrolled)::before { opacity: 0; }
+
+  /* Úvodní animace: logo dosedá z oddálení (BaseLayout), ostatní prvky hlavičky se jen objeví */
   :global(html.intro) .brand__mark { visibility: hidden; }
   :global(html.intro) .brand__name,
   :global(html.intro) nav,
@@ -79,7 +96,9 @@ const items = [
   /* Navigace: při najetí vyroste nad odkazem značka vrcholu a podtržení */
   .nav a {
     position: relative;
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
     padding-block: var(--space-2);
     text-decoration: none;
   }
@@ -107,11 +126,25 @@ const items = [
     transition: transform 320ms var(--ease);
   }
   .nav a:hover { color: var(--color-text); }
+  .nav :global(.nav__icon) { color: var(--color-text-muted); transition: color 200ms var(--ease), transform 300ms var(--ease); }
+  .nav a:hover :global(.nav__icon) { color: var(--color-accent); transform: translateY(-1px); }
   .nav a:hover::before, .nav a:focus-visible::before { transform: translate(-50%, 0) scale(1); }
   .nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
-  .brand__mark { transition: transform 400ms var(--ease); }
   .brand:hover { color: var(--color-text); }
-  .brand:hover .brand__mark { transform: translateY(-2px); }
+  /* Hover na logu: slunce zapadne za vrchol a znovu vyjde, hora se lehce nadechne */
+  .brand :global(.logo-dot) { transform-box: fill-box; transform-origin: center; }
+  .brand :global(.logo-mountain) { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 400ms var(--ease); }
+  .brand:hover :global(.logo-dot), .brand:focus-visible :global(.logo-dot) { animation: logo-sun 900ms cubic-bezier(0.45, 0, 0.2, 1); }
+  .brand:hover :global(.logo-mountain), .brand:focus-visible :global(.logo-mountain) { transform: scaleY(1.06); }
+  @keyframes logo-sun {
+    0% { transform: translateY(0); }
+    40% { transform: translateY(190%); }
+    55% { transform: translateY(190%); }
+    100% { transform: translateY(0); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .brand:hover :global(.logo-dot) { animation: none; }
+  }
   .tools { display: flex; align-items: center; gap: var(--space-2); }
 
   @media (max-width: 48rem) {

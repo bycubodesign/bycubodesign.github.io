@@ -1,0 +1,17 @@
+---
+/**
+ * Šipka u odkazů jako SVG. Znaky ↗ / ← kreslí iOS jako barevné emoji, SVG vypadá všude stejně.
+ * `out` = odkaz ven (šikmo nahoru), `back` = zpět (doleva).
+ */
+interface Props { dir?: 'out' | 'back' }
+const { dir = 'out' } = Astro.props;
+const d = dir === 'out' ? 'M4 12 L12 4 M6 4 H12 V10' : 'M13 8 H3 M7 4 L3 8 L7 12';
+---
+
+<svg class:list={['arrow', `arrow--${dir}`]} viewBox="0 0 16 16" width="0.75em" height="0.75em" aria-hidden="true">
+  <path d={d} fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+</svg>
+
+<style>
+  .arrow { display: inline-block; vertical-align: -0.05em; flex: none; }
+</style>

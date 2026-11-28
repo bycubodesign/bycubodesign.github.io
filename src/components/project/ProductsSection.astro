@@ -1,6 +1,7 @@
 ---
 /** Produkty: plakáty a komponenty v jedné sekci, každá skupina s vlastním podnadpisem. */
 import ProjectCard from './ProjectCard.astro';
+import Arrow from '@/components/ui/Arrow.astro';
 import type { Locale } from '@/i18n/config';
 import type { Project } from '@/scripts/projects';
 
@@ -20,7 +21,7 @@ const { locale, title, intro, link, groups } = Astro.props;
     <header class="head">
       <h2 id="products-title" class="head__title">{title}</h2>
       <p class="head__intro">{intro}</p>
-      <a class="head__link link" href={link.href} target="_blank" rel="noopener">{link.label} <span class="arrow" aria-hidden="true">↗</span></a>
+      <a class="head__link link" href={link.href} target="_blank" rel="noopener">{link.label} <Arrow /></a>
     </header>
     <div class="groups">
       {groups.filter((g) => g.projects.length).map((g) => (

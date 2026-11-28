@@ -1,6 +1,7 @@
-export const LOCALES = ['cs', 'en'] as const;
+/** Výchozí jazyk (bez prefixu v adrese) je angličtina, čeština je pod /cs/. */
+export const LOCALES = ['en', 'cs'] as const;
 export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = 'cs';
+export const DEFAULT_LOCALE: Locale = 'en';
 
 export const HTML_LANG: Record<Locale, string> = { cs: 'cs-CZ', en: 'en' };
 

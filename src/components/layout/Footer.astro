@@ -4,6 +4,7 @@
  * Statická, bez animace.
  */
 import { getSite } from '@/lib/content';
+import Arrow from '@/components/ui/Arrow.astro';
 import type { Locale } from '@/i18n/config';
 import { HTML_LANG } from '@/i18n/config';
 import { useTranslations } from '@/i18n/utils';
@@ -17,10 +18,12 @@ const site = await getSite();
 const p = getProfile('olomouc-praded');
 const { W, H, area, marks } = profilePaths(p, { top: 22 });
 const fmt = new Intl.NumberFormat(HTML_LANG[locale]).format;
+const peak = marks.find((m) => m.kind === 'peak');
 ---
 
 <footer class="footer">
   <div class="footer__ridge" aria-hidden="true">
+    {peak && <span class="footer__sun" style={`left:${peak.t * 100}%;top:${peak.top}%`}></span>}
     <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none"><path d={area} /></svg>
     {marks.map((m) => (
       <span class:list={['ridge-mark', `ridge-mark--${m.kind}`, { 'ridge-mark--flip': m.flip }]} style={`left:${m.t * 100}%;top:${m.top}%`}>
@@ -35,7 +38,7 @@ const fmt = new Intl.NumberFormat(HTML_LANG[locale]).format;
       <p class="footer__brand">{site.name}</p>
       <ul class="footer__links">
         {site.links.map((s) => (
-          <li><a class="link" href={s.url} rel="me noopener" target="_blank">{s.label} <span class="arrow" aria-hidden="true">↗</span></a></li>
+          <li><a class="link" href={s.url} rel="me noopener" target="_blank">{s.label} <Arrow /></a></li>
         ))}
       </ul>
       <p class="footer__meta">
@@ -54,9 +57,22 @@ const fmt = new Intl.NumberFormat(HTML_LANG[locale]).format;
     font-size: var(--text-sm);
   }
 
-  .footer__ridge { position: relative; height: clamp(7rem, 16vw, 15rem); }
+  .footer__ridge { position: relative; height: clamp(7rem, 16vw, 15rem); overflow-x: clip; }
   .footer__ridge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .footer__ridge path { fill: var(--footer-bg); }
+  /* Červené slunce zapadající za Praděd: záře je za siluetou, hora ji spodní půlkou zakryje */
+  .footer__sun {
+    position: absolute;
+    width: clamp(14rem, 34vw, 30rem);
+    aspect-ratio: 1;
+    transform: translate(-50%, -45%);
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--color-accent) var(--sun, 22%), transparent), transparent);
+    pointer-events: none;
+  }
+  :global(:root[data-theme='dark']) .footer__sun { --sun: 34%; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .footer__sun { --sun: 34%; }
+  }
   /* svislý přesah 1 px proti spáře mezi siluetou a blokem */
   .footer__ridge::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--footer-bg); }
 

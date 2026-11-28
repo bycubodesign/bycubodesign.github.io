@@ -159,6 +159,7 @@ collections:
             fields:
               - { name: label, label: Popisek, widget: string }
               - { name: value, label: Hodnota, widget: string }
+              - { name: icon, label: Ikona, widget: select, required: false, options: [pin, compass, pen, tool, map, frame, user] }
           - { name: toolsLabel, label: Popisek nástrojů, widget: string, i18n: true }
           - { name: tools, label: Nástroje, widget: list, i18n: duplicate }
           - { name: originTitle, label: Nadpis „Odkud jsem“, widget: string, i18n: true }

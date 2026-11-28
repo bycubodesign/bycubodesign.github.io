@@ -35,7 +35,7 @@ const fmt = (n: number, pos: string, neg: string) => `${Math.abs(n).toFixed(4)}�
     <ol class="map__list" data-map-list>
       {points.map((p, i) => (
         <li data-id={p.id}>
-          <a class="row-link" href={p.href}>
+          <a class="row-link spot" href={p.href}>
             <span class="label coords">{String(i + 1).padStart(2, '0')}</span>
             <span class="map__name">{p.title}</span>
             <span class="map__coords coords">{p.label}<br />{fmt(p.lat, 'N', 'S')} {fmt(p.lon, 'E', 'W')}</span>
@@ -50,13 +50,16 @@ const fmt = (n: number, pos: string, neg: string) => `${Math.abs(n).toFixed(4)}�
 
 <style>
   .map { row-gap: var(--space-8); }
-  .map__head { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; }
+  /* nadpis a úvodní text na společné účaří */
+  .map__head { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: last baseline; }
   .map__title { grid-column: 1 / span 4; font-size: var(--text-xl); }
   .map__intro { grid-column: 5 / span 6; color: var(--color-text-muted); max-width: var(--measure); }
   .map__canvas {
     grid-column: 1 / span 9;
     height: clamp(22rem, 52vw, 40rem);
     border: var(--rule);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
     background: var(--color-surface);
   }
   .map__list { grid-column: 10 / -1; list-style: none; padding: 0; border-top: var(--rule); align-self: start; }
@@ -70,10 +73,8 @@ const fmt = (n: number, pos: string, neg: string) => `${Math.abs(n).toFixed(4)}�
   }
   .map__name { font-weight: var(--weight-medium); }
   .map__coords { grid-column: 2; font-size: var(--text-xs); color: var(--color-text-muted); }
-  .map__list a:hover .map__coords, .map__list a:focus-visible .map__coords, .map__list a:hover .label, .map__list a:focus-visible .label { color: inherit; }
-  .map__list li:global(.is-active) a { color: var(--color-bg); }
-  .map__list li:global(.is-active) a::before { transform: scaleX(1); }
-  .map__list li:global(.is-active) a * { color: inherit; }
+  .map__list a:hover .map__name, .map__list li:global(.is-active) .map__name { color: var(--color-accent); }
+  .map__list li:global(.is-active) a { background: color-mix(in srgb, var(--color-text) 4%, transparent); }
 
   /* Body na mapě (vytváří je skript, proto :global) */
   .map__canvas :global(.map-marker) {
@@ -97,6 +98,7 @@ const fmt = (n: number, pos: string, neg: string) => `${Math.abs(n).toFixed(4)}�
     padding: 3px 6px;
     background: var(--color-bg);
     border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-xs);
   }
   .map__canvas :global(.map-marker:hover .map-marker__dot),
   .map__canvas :global(.map-marker.is-active .map-marker__dot) { transform: scale(1.5); }

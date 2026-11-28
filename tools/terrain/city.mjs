@@ -1,11 +1,12 @@
 /**
- * Mapka města z OpenStreetMap (Overpass API) → public/maps/<name>-light.svg, -dark.svg
- * a src/data/city.json (rozměry a střed). Styl „figure-ground“: zástavba jako plochy,
- * hlavní ulice tuší, voda a zeleň jemně.
+ * Mapy měst z OpenStreetMap (Overpass API) → public/maps/<name>-light.svg, -dark.svg
+ *   - CITY: mapka Olomouce v sekci O mně → src/data/city.json
+ *   - CITY_STRIPS: městské pásy jako předěly sekcí → src/data/strips.json
+ * Styl „figure-ground“: zástavba jako plochy, hlavní ulice tuší, voda a zeleň jemně.
  * Data © přispěvatelé OpenStreetMap, ODbL.
  */
 import { mkdir, writeFile } from 'node:fs/promises';
-import { CITY } from './config.mjs';
+import { CITY, CITY_STRIPS } from './config.mjs';
 import { simplify, writeJson } from './lib.mjs';
 
 const OVERPASS = [
@@ -14,10 +15,14 @@ const OVERPASS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 
-/** Barvy mapky (stejné tóny jako tokeny webu). */
+/**
+ * Barvy v paletě webu: papír a tuš, žádná modrá ani zelená. Voda a zeleň jsou jen jemně
+ * tónovaný papír, zástavba v okolí hlavního místa nese nádech červené (podpis značky).
+ * Pozadí = --color-bg webu, takže se mapa plynule rozpouští do stránky.
+ */
 const PALETTE = {
-  light: { bg: '#f6f6f3', green: '#e4e8dc', water: '#c3d6e4', building: '#c4c4be', minor: '#9d9d97', major: '#141414' },
-  dark: { bg: '#171a1d', green: '#1d2420', water: '#1f3344', building: '#353b41', minor: '#5a6168', major: '#ecebe6' },
+  light: { bg: '#f6f6f3', green: '#ecece7', water: '#e3e3dd', river: '#d8d8d1', building: '#d2d1ca', core: '#e3c2bd', minor: '#b9b9b2', major: '#141414' },
+  dark: { bg: '#0f1113', green: '#131619', water: '#171a1e', river: '#1d2126', building: '#272b30', core: '#3a2321', minor: '#3a3f45', major: '#ecebe6' },
 };
 
 const ROAD_CLASS = {
@@ -39,9 +44,9 @@ async function overpass(query) {
   throw new Error('Overpass: žádný server neodpověděl');
 }
 
-export async function buildCity() {
-  console.log('Město:', CITY.label);
-  const { center, widthKm, heightKm, viewBox } = CITY;
+/** Stáhne data pro výřez a zapíše světlé a tmavé SVG do public/maps/. */
+async function renderCity(cfg) {
+  const { name, center, widthKm, heightKm, viewBox } = cfg;
   const dLat = heightKm / 2 / 111.32;
   const dLon = widthKm / 2 / (111.32 * Math.cos((center.lat * Math.PI) / 180));
   const bbox = { south: center.lat - dLat, north: center.lat + dLat, west: center.lon - dLon, east: center.lon + dLon };
@@ -84,14 +89,21 @@ out geom;`;
     return 'M' + pts.map(([x, y]) => `${r(x)} ${r(y)}`).join('L') + (closed ? 'Z' : '');
   };
 
-  const layers = { water: '', river: '', green: '', building: '', rail: '', minor: '', major: '' };
+  const layers = { water: '', river: '', green: '', building: '', core: '', rail: '', minor: '', major: '' };
+  // „jádro“: budovy do coreRadius metrů od hlavního místa dostanou červený nádech
+  const coreRadius = cfg.coreRadius ?? 0;
+  const kmPerLon = 111.32 * Math.cos((center.lat * Math.PI) / 180);
+  const nearCenter = (g) => {
+    const lat = g.reduce((a, p) => a + p.lat, 0) / g.length, lon = g.reduce((a, p) => a + p.lon, 0) / g.length;
+    return Math.hypot((lat - center.lat) * 111.32, (lon - center.lon) * kmPerLon) * 1000 < coreRadius;
+  };
   for (const el of elements) {
     const t = el.tags ?? {};
     const geoms = el.type === 'relation'
       ? (el.members ?? []).filter((m) => m.role === 'outer' && m.geometry).map((m) => m.geometry)
       : el.geometry ? [el.geometry] : [];
     for (const g of geoms) {
-      if (t.building) layers.building += toPath(g, true);
+      if (t.building) layers[coreRadius && nearCenter(g) ? 'core' : 'building'] += toPath(g, true);
       else if (t.highway) layers[ROAD_CLASS[t.highway]] += toPath(g, false);
       else if (t.railway) layers.rail += toPath(g, false);
       else if (t.waterway) layers.river += toPath(g, false);
@@ -107,25 +119,49 @@ out geom;`;
       + `<rect width="100%" height="100%" fill="${c.bg}"/>`
       + `<path d="${layers.green}" fill="${c.green}"/>`
       + `<path d="${layers.water}" fill="${c.water}"/>`
-      + `<path d="${layers.river}" fill="none" stroke="${c.water}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+      + `<path d="${layers.river}" fill="none" stroke="${c.river}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
       + `<path d="${layers.building}" fill="${c.building}"/>`
+      + `<path d="${layers.core}" fill="${c.core}"/>`
       + `<path d="${layers.minor}" fill="none" stroke="${c.minor}" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>`
       + `<path d="${layers.rail}" fill="none" stroke="${c.major}" stroke-width="0.9" stroke-dasharray="4 3"/>`
       + `<path d="${layers.major}" fill="none" stroke="${c.major}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`
       + `</svg>\n`;
-    await writeFile(new URL(`${CITY.name}-${theme}.svg`, outDir), svg);
+    await writeFile(new URL(`${name}-${theme}.svg`, outDir), svg);
   }
+  const size = Object.values(layers).reduce((a, l) => a + l.length, 0);
+  console.log(`  ${name}: ${elements.length} prvků, ${(size / 1024).toFixed(0)} kB na motiv`);
+}
+
+export async function buildCity() {
+  console.log('Město:', CITY.label);
+  await renderCity(CITY);
 
   await mkdir(new URL('../../src/data/', import.meta.url), { recursive: true });
   await writeJson(new URL('../../src/data/city.json', import.meta.url), {
     name: CITY.name,
     label: CITY.label,
     center: CITY.center,
-    viewBox,
-    widthKm,
+    viewBox: CITY.viewBox,
+    widthKm: CITY.widthKm,
     heightKm: CITY.heightKm,
     attribution: '© OpenStreetMap',
   });
-  const size = Object.values(layers).reduce((a, l) => a + l.length, 0);
-  console.log(`  ${elements.length} prvků, ${(size / 1024).toFixed(0)} kB na motiv → public/maps/`);
+}
+
+/** Městské pásy: jeden výřez na město, mezi dotazy pauza (ohleduplnost k Overpass). */
+export async function buildStrips() {
+  console.log('Městské pásy:');
+  for (const [i, cfg] of CITY_STRIPS.entries()) {
+    if (i) await new Promise((r) => setTimeout(r, 3000));
+    await renderCity(cfg);
+  }
+  await writeJson(new URL('../../src/data/strips.json', import.meta.url), CITY_STRIPS.map((c) => ({
+    name: c.name,
+    label: c.label,
+    landmark: c.landmark,
+    center: c.center,
+    widthKm: c.widthKm,
+    viewBox: c.viewBox,
+    attribution: '© OpenStreetMap',
+  })));
 }

@@ -72,7 +72,8 @@ const about = defineCollection({
       body: text,
       portrait: image(),
       portraitAlt: text,
-      facts: z.array(z.object({ label: text, value: text })),
+      /** Ikona faktu: pin, compass, pen, tool, map, frame, user (src/components/ui/Icon.astro). */
+      facts: z.array(z.object({ label: text, value: text, icon: z.enum(['pin', 'compass', 'pen', 'tool', 'map', 'frame', 'user']).optional() })),
       toolsLabel: text,
       tools: z.array(text),
       originTitle: text,

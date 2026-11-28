@@ -1,0 +1,109 @@
+---
+/**
+ * Městský pás – předěl sekcí: výřez centra města z OpenStreetMap (figure-ground v barvách webu).
+ * Při scrollu pás pomalu ujíždí do strany (--progress nastavuje src/scripts/profile-scroll.ts),
+ * okraje se rozpouštějí do pozadí, uprostřed je červený bod u dominanty.
+ * Data: `npm run terrain -- strips` (public/maps/<město>-*.svg, src/data/strips.json).
+ */
+import strips from '@/data/strips.json';
+import type { Locale } from '@/i18n/config';
+
+interface Props { city: string; locale: Locale }
+const { city, locale } = Astro.props;
+const c = strips.find((s) => s.name === city);
+if (!c) throw new Error(`Neznámý městský pás „${city}“ (src/data/strips.json)`);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const src = (theme: string) => `${base}/maps/${c.name}-${theme}.svg`;
+---
+
+<div class="strip" data-city-strip style="--progress: 0.5" aria-hidden="true">
+  <div class="strip__track">
+    <img class="strip__img strip__img--light" src={src('light')} alt="" width={c.viewBox.width} height={c.viewBox.height} loading="lazy" decoding="async" />
+    <img class="strip__img strip__img--dark" src={src('dark')} alt="" width={c.viewBox.width} height={c.viewBox.height} loading="lazy" decoding="async" />
+    <span class="strip__pin">
+      <span class="strip__dot"></span>
+      <span class="strip__label"><strong>{c.label[locale]}</strong><span class="strip__landmark">{c.landmark[locale]}</span></span>
+    </span>
+  </div>
+  <span class="strip__attr">{c.attribution}</span>
+</div>
+
+<style>
+  .strip {
+    position: relative;
+    height: clamp(9rem, 16vw, 15rem);
+    margin-block: var(--space-8);
+    overflow: hidden;
+    /* okraje se rozpouštějí do papíru */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+      linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent),
+      linear-gradient(to bottom, transparent, #000 22%, #000 78%, transparent);
+    mask-composite: intersect;
+  }
+
+  /* Pás je o 30 % širší než okno a podle scrollu se posouvá o ±12 % (jen transform) */
+  .strip__track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -15%;
+    width: 130%;
+    transform: translate3d(calc((0.5 - var(--progress)) * 18%), 0, 0);
+    will-change: transform;
+  }
+  .strip__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .strip__img--dark { display: none; }
+  :global(:root[data-theme='dark']) .strip__img--light { display: none; }
+  :global(:root[data-theme='dark']) .strip__img--dark { display: block; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .strip__img--light { display: none; }
+    :global(:root:not([data-theme='light'])) .strip__img--dark { display: block; }
+  }
+
+  /* Dominanta uprostřed výřezu: červený bod se září a štítek */
+  .strip__pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    transform: translate(-6px, -50%);
+  }
+  .strip__dot {
+    position: relative;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    box-shadow: 0 0 0 3px var(--color-bg), 0 0 28px 8px var(--glow-accent);
+  }
+  .strip__label {
+    padding: 3px 8px;
+    border-radius: var(--radius-xs);
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: var(--text-xs);
+    white-space: nowrap;
+  }
+  .strip__label strong { font-weight: var(--weight-bold); margin-right: 0.35em; }
+
+  .strip__attr {
+    position: absolute;
+    right: var(--page-margin);
+    bottom: 0;
+    font-size: 0.5625rem;
+    color: var(--color-text-muted);
+  }
+
+  @media (max-width: 40rem) {
+    /* na úzkém displeji jen název města, ať štítek nezajede do rozpuštěného okraje */
+    .strip__landmark { display: none; }
+    .strip__label strong { margin-right: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strip__track { transform: none; }
+  }
+</style>

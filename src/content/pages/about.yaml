@@ -9,9 +9,12 @@ cs:
   facts:
     - label: Základna
       value: Olomouc, Česko
+      icon: pin
     - label: Obor
       value: GIS · zeměměřictví · kartografie · design
+      icon: compass
     - label: Tvořím
+      icon: pen
       value: Mapové plakáty, mapové komponenty pro weby, vlastní generátor reliéfu
   toolsLabel: Nástroje
   tools: [JavaScript, React, Tailwind CSS, MapLibre GL, d3, Canvas, Framer]
@@ -28,9 +31,12 @@ en:
   facts:
     - label: Based in
       value: Olomouc, Czech Republic
+      icon: pin
     - label: Field
       value: GIS · land surveying · cartography · design
+      icon: compass
     - label: I make
+      icon: pen
       value: Map posters, map components for websites, my own relief generator
   toolsLabel: Tools
   tools: [JavaScript, React, Tailwind CSS, MapLibre GL, d3, Canvas, Framer]

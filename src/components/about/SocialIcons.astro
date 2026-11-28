@@ -31,7 +31,7 @@ const icons = site.links.map((l) => {
 <ul class="icons">
   {icons.map((s) => (
     <li>
-      <a class="icons__link" href={s.url} rel="me noopener" target="_blank" aria-label={`${s.label} ${s.handle}`} title={`${s.label} · ${s.handle}`}>
+      <a class="icons__link spot" href={s.url} rel="me noopener" target="_blank" aria-label={`${s.label} ${s.handle}`} title={`${s.label} · ${s.handle}`}>
         <svg class:list={[{ 'is-stroke': !s.filled }]} viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d={s.path} /></svg>
       </a>
     </li>
@@ -41,30 +41,16 @@ const icons = site.links.map((l) => {
 <style>
   .icons { display: flex; flex-wrap: wrap; gap: var(--space-2); list-style: none; padding: 0; }
   .icons__link {
-    position: relative;
-    isolation: isolate;
     display: grid;
     place-items: center;
     width: 3rem;
     height: 3rem;
     border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius-md);
     color: var(--color-text);
-    overflow: hidden;
-    transition: color 300ms var(--ease), border-color 300ms var(--ease);
   }
   .icons__link svg { fill: currentColor; transition: transform 300ms var(--ease); }
   .icons__link svg.is-stroke { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  /* výplň vystoupá zdola jako hladina */
-  .icons__link::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--color-accent);
-    transform: translateY(101%);
-    transition: transform 380ms var(--ease);
-  }
-  .icons__link:hover, .icons__link:focus-visible { color: var(--color-accent-contrast); border-color: var(--color-accent); }
-  .icons__link:hover::before, .icons__link:focus-visible::before { transform: translateY(0); }
+  .icons__link:hover, .icons__link:focus-visible { color: var(--color-accent); border-color: var(--color-accent); transform: translateY(-2px); }
   .icons__link:hover svg { transform: scale(1.08); }
 </style>

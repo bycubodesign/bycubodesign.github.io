@@ -9,10 +9,10 @@ gallery:
   - { src: ../../../assets/projects/high-tatras/detail.jpg, alt: Detail of the graphite Tatra relief. }
 gumroad: https://bycubodesign.gumroad.com/l/high-tatras-map-print
 facts:
-  - { label: Location, value: High Tatras, Slovakia and Poland }
-  - { label: Colours, value: graphite grey, charcoal band }
-  - { label: Files, value: 5 print-ready PNGs, 2:3 · 3:4 · 4:5 · ISO A · 5:7 }
-  - { label: Largest print, value: 24 × 36 in (60 × 90 cm) }
+  - { label: Location, value: "High Tatras, Slovakia and Poland" }
+  - { label: Colours, value: "graphite grey, charcoal band" }
+  - { label: Files, value: "5 print-ready PNGs, 2:3 · 3:4 · 4:5 · ISO A · 5:7" }
+  - { label: Largest print, value: "24 × 36 in (60 × 90 cm)" }
 location: { lat: 49.1640, lon: 20.1340, label: Gerlachovský štít }
 order: 2
 ---
