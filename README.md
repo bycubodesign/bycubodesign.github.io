@@ -13,7 +13,7 @@ npm run build      # kontrola typů + produkční build do dist/
 npm run preview    # náhled produkčního buildu
 npm run terrain    # předpočet mapových dat: hero, výškové profily, mapka Olomouce (OSM)
 npm run terrain -- profiles   # jen profily (také: hero, city)
-node tools/brand/icons.mjs     # favicon a ikona pro iPhone z loga
+node tools/brand/icons.mjs     # favicon (SVG, ICO) a ikona pro iPhone z loga
 ```
 
 ## Struktura

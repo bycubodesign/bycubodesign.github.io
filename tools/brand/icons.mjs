@@ -2,8 +2,9 @@
 /**
  * Ikony webu z loga (stejná geometrie jako src/components/layout/LogoMark.astro):
  *   public/favicon.svg          – logo bez pozadí, v tmavém režimu prohlížeče světlé
- *   public/favicon-32.png       – záloha pro prohlížeče bez SVG ikon
  *   public/apple-touch-icon.png – iPhone / iPad (Safari SVG ikony nezobrazuje)
+ *   public/favicon.ico          – 16/32/48 px pro prohlížeče, které se ptají přímo na /favicon.ico (Safari)
+ * Po změně loga zvyš ICON_VERSION v src/layouts/BaseLayout.astro, ať prohlížeče nedrží starou ikonu.
  * Spuštění: node tools/brand/icons.mjs
  */
 import { writeFile } from 'node:fs/promises';
@@ -22,12 +23,34 @@ const mark = (fill) =>
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><style>path{fill:${INK};stroke:${INK}}@media (prefers-color-scheme:dark){path{fill:${PAPER};stroke:${PAPER}}}</style>${mark(INK)}</svg>\n`;
 await writeFile(out('favicon.svg'), svg);
 
-// PNG 32 px: průhledné pozadí, tuš
-const png32 = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="32" height="32">${mark(INK)}</svg>`;
-await sharp(Buffer.from(png32)).png().toFile(out('favicon-32.png').pathname);
-
 // Apple touch icon 180 px: papír a logo s okrajem (iOS si zaoblí rohy sám)
 const apple = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="180" height="180"><rect width="24" height="24" fill="${PAPER}"/><g transform="translate(3.6 3.4) scale(0.7)">${mark(INK)}</g></svg>`;
 await sharp(Buffer.from(apple)).png().toFile(out('apple-touch-icon.png').pathname);
+
+// favicon.ico: kontejner ICO s PNG obrázky 16, 32 a 48 px
+const sizes = [16, 32, 48];
+const pngs = await Promise.all(
+  sizes.map((size) =>
+    sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${size}" height="${size}">${mark(INK)}</svg>`)).png().toBuffer(),
+  ),
+);
+const header = Buffer.alloc(6 + 16 * sizes.length);
+header.writeUInt16LE(0, 0); // rezervováno
+header.writeUInt16LE(1, 2); // typ: ikona
+header.writeUInt16LE(sizes.length, 4);
+let offset = header.length;
+sizes.forEach((size, i) => {
+  const e = 6 + 16 * i;
+  header.writeUInt8(size, e);        // šířka
+  header.writeUInt8(size, e + 1);    // výška
+  header.writeUInt8(0, e + 2);       // počet barev (0 = truecolor)
+  header.writeUInt8(0, e + 3);
+  header.writeUInt16LE(1, e + 4);    // roviny
+  header.writeUInt16LE(32, e + 6);   // bitů na pixel
+  header.writeUInt32LE(pngs[i].length, e + 8);
+  header.writeUInt32LE(offset, e + 12);
+  offset += pngs[i].length;
+});
+await writeFile(out('favicon.ico'), Buffer.concat([header, ...pngs]));
 
 console.log('Ikony zapsány do public/');

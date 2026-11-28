@@ -8,7 +8,7 @@
  * - Kreslení je svázané se scrollem (src/scripts/profile-scroll.ts): dolů se profil kreslí
  *   zleva, nahoru se zase stahuje. Odkrývá se posunem krycí vrstvy (transform), ne ořezem –
  *   prohlížeč nemusí profil při scrollu překreslovat.
- * - Najetí na vrchol: zvýrazní bod a ukáže vodorovnou výškovou hladinu s výškou na okraji.
+ * - Najetí na vrchol: bod se rozzáří červeně, název zčervená.
  */
 import type { Locale } from '@/i18n/config';
 import { HTML_LANG } from '@/i18n/config';
@@ -36,11 +36,6 @@ const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
     <path class="profile__line" d={line} vector-effect="non-scaling-stroke" />
   </svg>
   <span class="profile__cover"></span>
-  {marks.map((m, i) => (
-    <span class:list={['level', `level--${i}`]} style={`top:${m.top}%;width:${m.t * 100}%`}>
-      {m.elevation != null && <span class="level__value coords">{fmt(m.elevation)} m</span>}
-    </span>
-  ))}
   {marks.map((m, i) => (
     <span
       class:list={['mark', `mark--${m.kind}`, `mark--${align(m.t)}`, `mark--${i}`]}
@@ -89,29 +84,6 @@ const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
     pointer-events: none;
   }
 
-  /* Výšková hladina při najetí na vrchol: čárkovaná čára od okraje k bodu */
-  .level {
-    position: absolute;
-    left: 0;
-    height: 0;
-    border-top: 1px dashed var(--color-accent);
-    opacity: 0;
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: opacity 250ms var(--ease), transform 450ms var(--ease);
-    pointer-events: none;
-  }
-  .level__value {
-    position: absolute;
-    left: var(--page-margin);
-    bottom: 4px;
-    padding: 1px 6px;
-    background: var(--color-accent);
-    color: var(--color-accent-contrast);
-    border-radius: var(--radius-xs);
-    font-size: var(--text-xs);
-    white-space: nowrap;
-  }
 
   /* Popis nahoře, vodicí čára dolů k bodu na hřebeni */
   .mark {
@@ -160,18 +132,10 @@ const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
   .mark { cursor: default; }
   .mark__symbol { transition: transform 250ms var(--ease), box-shadow 250ms var(--ease); }
   .mark__name { transition: color 200ms var(--ease); }
-  .mark:hover .mark__symbol { transform: scale(1.7); box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 5px color-mix(in srgb, var(--color-accent) 35%, transparent); }
+  .mark:hover .mark__symbol { transform: scale(1.5); box-shadow: 0 0 0 3px var(--color-bg), 0 0 22px 8px var(--glow-accent); }
   .mark:hover .mark__name { color: var(--color-accent); }
-  .mark:hover .mark__leader { background: var(--color-accent); }
   .mark:global(.is-on) .mark__leader { transform: scaleY(1); }
 
-  /* hladina patří ke konkrétnímu vrcholu (index) */
-  .profile:global(:has(.mark--0.is-on:hover)) .level--0 { opacity: 1; transform: scaleX(1); }
-  .profile:global(:has(.mark--1.is-on:hover)) .level--1 { opacity: 1; transform: scaleX(1); }
-  .profile:global(:has(.mark--2.is-on:hover)) .level--2 { opacity: 1; transform: scaleX(1); }
-  .profile:global(:has(.mark--3.is-on:hover)) .level--3 { opacity: 1; transform: scaleX(1); }
-  .profile:global(:has(.mark--4.is-on:hover)) .level--4 { opacity: 1; transform: scaleX(1); }
-  .profile:global(:has(.mark--5.is-on:hover)) .level--5 { opacity: 1; transform: scaleX(1); }
 
   @media (max-width: 40rem) {
     .mark__elevation { display: none; }

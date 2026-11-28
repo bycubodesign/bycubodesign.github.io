@@ -54,12 +54,13 @@ const src = (theme: string) => `${base}/maps/${c.name}-${theme}.svg`;
     will-change: transform;
   }
   .strip__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .strip__img--dark { display: none; }
-  :global(:root[data-theme='dark']) .strip__img--light { display: none; }
-  :global(:root[data-theme='dark']) .strip__img--dark { display: block; }
+  /* Obě verze jsou načtené a překrývají se; motiv přepíná jen průhlednost (žádné dočítání při přepnutí) */
+  .strip__img--dark { opacity: 0; }
+  :global(:root[data-theme='dark']) .strip__img--light { opacity: 0; }
+  :global(:root[data-theme='dark']) .strip__img--dark { opacity: 1; }
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .strip__img--light { display: none; }
-    :global(:root:not([data-theme='light'])) .strip__img--dark { display: block; }
+    :global(:root:not([data-theme='light'])) .strip__img--light { opacity: 0; }
+    :global(:root:not([data-theme='light'])) .strip__img--dark { opacity: 1; }
   }
 
   /* Dominanta uprostřed výřezu: červený bod se září a štítek */

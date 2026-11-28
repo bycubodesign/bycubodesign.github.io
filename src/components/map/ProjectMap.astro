@@ -60,6 +60,8 @@ const fmt = (n: number, pos: string, neg: string) => `${Math.abs(n).toFixed(4)}�
     border: var(--rule);
     border-radius: var(--radius-lg);
     overflow: hidden;
+    /* červené podsvícení pod mapou (stín je vně rámečku, ořez mapy mu nevadí) */
+    box-shadow: 0 40px 90px -40px var(--glow-accent);
     background: var(--color-surface);
   }
   .map__list { grid-column: 10 / -1; list-style: none; padding: 0; border-top: var(--rule); align-self: start; }

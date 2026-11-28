@@ -1,5 +1,7 @@
 # Sveltia CMS – administrace obsahu webu cubodesign.
 # Formuláře odpovídají souborům v src/content/ a schématu v src/content.config.ts.
+# Pozor: u vnořených polí (seznamy, objekty) musí mít i podpoložky `i18n`, jinak jdou
+# upravit jen ve výchozím jazyce (čeština) a angličtina je zamčená.
 backend:
   name: github
   repo: bycubodesign/bycubodesign.github.io
@@ -59,8 +61,8 @@ collections:
         required: false
         i18n: true
         fields:
-          - { name: src, label: Obrázek, widget: image }
-          - { name: alt, label: Popis obrázku, widget: string }
+          - { name: src, label: Obrázek, widget: image, i18n: true }
+          - { name: alt, label: Popis obrázku, widget: string, i18n: true }
       - { name: gumroad, label: Odkaz na Gumroad, widget: string, i18n: duplicate }
       - { name: demo, label: Odkaz na živé demo, widget: string, required: false, i18n: duplicate }
       - name: facts
@@ -69,8 +71,8 @@ collections:
         required: false
         i18n: true
         fields:
-          - { name: label, label: Popisek, widget: string }
-          - { name: value, label: Hodnota, widget: string }
+          - { name: label, label: Popisek, widget: string, i18n: true }
+          - { name: value, label: Hodnota, widget: string, i18n: true }
       - name: location
         label: Poloha na mapě
         widget: object
@@ -78,9 +80,9 @@ collections:
         i18n: duplicate
         hint: 'Souřadnice WGS84, např. z mapy.cz (pravý klik → Co je tady?).'
         fields:
-          - { name: label, label: Název místa, widget: string }
-          - { name: lat, label: Zeměpisná šířka (N), widget: number, value_type: float }
-          - { name: lon, label: Zeměpisná délka (E), widget: number, value_type: float }
+          - { name: label, label: Název místa, widget: string, i18n: duplicate }
+          - { name: lat, label: Zeměpisná šířka (N), widget: number, value_type: float, i18n: duplicate }
+          - { name: lon, label: Zeměpisná délka (E), widget: number, value_type: float, i18n: duplicate }
       - { name: order, label: Pořadí, widget: number, value_type: int, default: 100, i18n: duplicate }
       - { name: draft, label: Koncept (nezveřejňovat), widget: boolean, default: false, required: false, i18n: duplicate }
       - { name: body, label: Text v detailu projektu, widget: markdown, i18n: true }
@@ -157,9 +159,9 @@ collections:
             widget: list
             i18n: true
             fields:
-              - { name: label, label: Popisek, widget: string }
-              - { name: value, label: Hodnota, widget: string }
-              - { name: icon, label: Ikona, widget: select, required: false, options: [pin, compass, pen, tool, map, frame, user] }
+              - { name: label, label: Popisek, widget: string, i18n: true }
+              - { name: value, label: Hodnota, widget: string, i18n: true }
+              - { name: icon, label: Ikona, widget: select, required: false, i18n: true, options: [pin, compass, pen, tool, map, frame, user] }
           - { name: toolsLabel, label: Popisek nástrojů, widget: string, i18n: true }
           - { name: tools, label: Nástroje, widget: list, i18n: duplicate }
           - { name: originTitle, label: Nadpis „Odkud jsem“, widget: string, i18n: true }

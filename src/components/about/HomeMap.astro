@@ -40,12 +40,13 @@ const scaleKm = 0.5;
   }
   .city__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s var(--ease); }
   .city__frame:hover .city__img { transform: scale(1.06); }
-  .city__img--dark { display: none; }
-  :global(:root[data-theme='dark']) .city__img--light { display: none; }
-  :global(:root[data-theme='dark']) .city__img--dark { display: block; }
+  /* Obě verze jsou načtené a překrývají se; motiv přepíná jen průhlednost (žádné dočítání při přepnutí) */
+  .city__img--dark { opacity: 0; }
+  :global(:root[data-theme='dark']) .city__img--light { opacity: 0; }
+  :global(:root[data-theme='dark']) .city__img--dark { opacity: 1; }
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .city__img--light { display: none; }
-    :global(:root:not([data-theme='light'])) .city__img--dark { display: block; }
+    :global(:root:not([data-theme='light'])) .city__img--light { opacity: 0; }
+    :global(:root:not([data-theme='light'])) .city__img--dark { opacity: 1; }
   }
 
   /* Střed mapy = Horní náměstí */

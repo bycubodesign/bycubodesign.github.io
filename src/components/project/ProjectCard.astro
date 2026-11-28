@@ -69,21 +69,6 @@ const href = localizedPath(locale, 'projects', projectSlug(project));
     padding-top: var(--space-2);
     border-top: var(--rule);
   }
-  /* Linka nad popisem se při najetí přebarví do akcentu zleva */
-  .card__meta::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: -2px;
-    height: 2px;
-    background: var(--color-accent);
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform 450ms var(--ease);
-  }
-  .card__link:hover .card__meta::before,
-  .card__link:focus-visible .card__meta::before { transform: scaleX(1); }
   .card__title { transition: transform 300ms var(--ease), color 300ms var(--ease); }
   .card__link:hover .card__title { transform: translateX(4px); }
   .card__title { font-size: var(--text-base); }

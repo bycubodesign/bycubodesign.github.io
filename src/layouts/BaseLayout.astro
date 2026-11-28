@@ -28,7 +28,9 @@ const metaDescription = description ?? site.description[locale];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const alternate = new URL(alternateHref, Astro.site);
 const assetBase = import.meta.env.BASE_URL.replace(/\/$/, '');
-const favicon = `${assetBase}/favicon.svg`;
+/** Zvýšit při změně loga – prohlížeče si ikony záložek drží v mezipaměti velmi dlouho. */
+const ICON_VERSION = 3;
+const icon = (file: string) => `${assetBase}/${file}?v=${ICON_VERSION}`;
 ---
 
 <!doctype html>
@@ -41,9 +43,9 @@ const favicon = `${assetBase}/favicon.svg`;
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang={locale} href={canonical} />
     <link rel="alternate" hreflang={otherLocale(locale)} href={alternate} />
-    <link rel="icon" href={favicon} type="image/svg+xml" />
-    <link rel="icon" href={`${assetBase}/favicon-32.png`} type="image/png" sizes="32x32" />
-    <link rel="apple-touch-icon" href={`${assetBase}/apple-touch-icon.png`} />
+    <link rel="icon" href={icon('favicon.ico')} sizes="48x48" />
+    <link rel="icon" href={icon('favicon.svg')} type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href={icon('apple-touch-icon.png')} />
     <meta name="theme-color" content="#f6f6f3" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0f1113" media="(prefers-color-scheme: dark)" />
     <meta property="og:title" content={pageTitle} />
@@ -82,20 +84,47 @@ const favicon = `${assetBase}/favicon.svg`;
           // Úvodní animace „oddálení“: velké logo zakryje obrazovku a zmenší se přesně na místo loga v hlavičce.
           // Bod, kolem kterého se zvětšuje, leží v plné části siluety (11, 17 v souřadnicích 24 × 24),
           // nejbližší hrana je 3,8 jednotky daleko – z toho měřítko, aby plocha pokryla celé okno.
+          // Poloha se hlídá každý snímek, dokud logo nedosedne (posuvník, písmo a styly posouvají hlavičku),
+          // a po dosednutí se animované logo odstraní a ukáže se skutečné logo v hlavičce.
           (function () {
-            if (!document.documentElement.classList.contains('intro')) return;
+            var root = document.documentElement;
+            if (!root.classList.contains('intro')) return;
             var mark = document.querySelector('.brand__mark');
             var logo = document.querySelector('.intro-logo');
             if (!mark || !logo) return;
-            var r = mark.getBoundingClientRect();
-            var unit = r.width / 24;
-            logo.style.left = r.left + 'px';
-            logo.style.top = r.top + 'px';
-            logo.style.width = r.width + 'px';
-            logo.style.height = r.height + 'px';
-            logo.style.transformOrigin = 11 * unit + 'px ' + 17 * unit + 'px';
-            var reach = Math.hypot(Math.max(r.left, innerWidth - r.left), Math.max(r.top, innerHeight - r.top));
-            logo.style.setProperty('--intro-scale', String(Math.ceil((reach / (3.8 * unit)) * 1.1)));
+            var done = false;
+            function place() {
+              if (done) return;
+              var r = mark.getBoundingClientRect();
+              var unit = r.width / 24;
+              logo.style.left = r.left + 'px';
+              logo.style.top = r.top + 'px';
+              logo.style.width = r.width + 'px';
+              logo.style.height = r.height + 'px';
+              logo.style.transformOrigin = 11 * unit + 'px ' + 17 * unit + 'px';
+              var reach = Math.hypot(Math.max(r.left, innerWidth - r.left), Math.max(r.top, innerHeight - r.top));
+              logo.style.setProperty('--intro-scale', String(Math.ceil((reach / (3.8 * unit)) * 1.1)));
+            }
+            // Po celou dobu animace (asi 1,5 s) každý snímek hlídá polohu loga v hlavičce –
+            // posuvník, písmo nebo styly ji mohou posunout bez události resize.
+            var lastLeft = -1, lastTop = -1;
+            function track() {
+              if (done) return;
+              var r = mark.getBoundingClientRect();
+              if (r.left !== lastLeft || r.top !== lastTop) { lastLeft = r.left; lastTop = r.top; place(); }
+              requestAnimationFrame(track);
+            }
+            function finish() {
+              if (done) return;
+              done = true;
+              mark.style.visibility = 'visible';
+              logo.remove();
+            }
+            place();
+            requestAnimationFrame(track);
+            // konec = dosedl červený bod (poslední animace v logu); pojistka časovačem
+            logo.addEventListener('animationend', function (e) { if (e.animationName === 'intro-dot') finish(); });
+            setTimeout(finish, 2200);
           })();
         </script>
       </>

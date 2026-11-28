@@ -102,3 +102,8 @@ Jemné zaoblení: 4 px (štítky), 8 px (tlačítka, čipy), 12 px (karty, mapky
 - **Červené světlo** jako podpis značky: nad Lysou horou v úvodu (pomalu dýchá), za Pradědem v patičce (slunce zapadající za hřeben), u fotky, u bodu v městském pásu.
 - **Městské pásy**: výřez centra města z OSM (úvodní stránka Olomouc, v detailech Vídeň a Lucern) ve figure-ground stylu v paletě webu – zástavba šedá na papíře, voda a zeleň jen tónovaný papír, historické jádro kolem hlavního místa s jemným červeným nádechem, okraje rozpuštěné do pozadí, při scrollu pomalu ujíždí do strany, červený bod se září u dominanty.
 - Ikona Nástroje: `</>`.
+
+## Úprava 28. 11. 2026 (večer)
+
+- Hover bez vyjíždějících linek: navigace se rozsvítí měkkou červenou září, textové odkazy mají stálé tenké podtržení a při najetí zčervenají se září, vrchol v předělu se rozzáří (bez výškové hladiny), karty bez linky nad popisem.
+- Červené světlo: z patičky odstraněno, nově podsvícení pod mapou projektů.

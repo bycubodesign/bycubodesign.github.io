@@ -17,7 +17,7 @@ const letters = [...title];
   <div class="hero__map" transition:persist="hero-map" data-contour-hero data-source={`${base}/terrain/hero`} data-locale={locale} aria-hidden="true"
     style={`--focus-x:${meta.image.focus.x * 100}%;--focus-y:${meta.image.focus.y * 100}%`}>
     <img class="hero__relief hero__relief--light" src={src('light')} alt="" width={meta.image.width} height={meta.image.height} fetchpriority="high" />
-    <img class="hero__relief hero__relief--dark" src={src('dark')} alt="" width={meta.image.width} height={meta.image.height} loading="lazy" />
+    <img class="hero__relief hero__relief--dark" src={src('dark')} alt="" width={meta.image.width} height={meta.image.height} fetchpriority="low" />
     <canvas class="hero__contours"></canvas>
     <canvas class="hero__contours"></canvas>
 
@@ -69,12 +69,13 @@ const letters = [...title];
   }
   .hero__relief, .hero__contours { position: absolute; inset: 0; width: 100%; height: 100%; }
   .hero__relief { object-fit: cover; object-position: var(--focus-x) var(--focus-y); } /* stejné ohnisko jako skript */
-  .hero__relief--dark { display: none; }
-  :global(:root[data-theme='dark']) .hero__relief--light { display: none; }
-  :global(:root[data-theme='dark']) .hero__relief--dark { display: block; }
+  /* Obě verze jsou načtené a překrývají se; motiv přepíná jen průhlednost (žádné dočítání při přepnutí) */
+  .hero__relief--dark { opacity: 0; }
+  :global(:root[data-theme='dark']) .hero__relief--light { opacity: 0; }
+  :global(:root[data-theme='dark']) .hero__relief--dark { opacity: 1; }
   @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .hero__relief--light { display: none; }
-    :global(:root:not([data-theme='light'])) .hero__relief--dark { display: block; }
+    :global(:root:not([data-theme='light'])) .hero__relief--light { opacity: 0; }
+    :global(:root:not([data-theme='light'])) .hero__relief--dark { opacity: 1; }
   }
 
   .hero__contours { opacity: 0; transition: opacity 2.2s ease-in-out; }

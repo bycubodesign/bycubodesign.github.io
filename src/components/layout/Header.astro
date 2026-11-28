@@ -93,43 +93,32 @@ const items = [
     padding: 0;
     font-size: var(--text-sm);
   }
-  /* Navigace: při najetí vyroste nad odkazem značka vrcholu a podtržení */
+  /* Navigace: při najetí se odkaz rozsvítí měkkou červenou září (žádné vyjíždějící linky) */
   .nav a {
     position: relative;
+    isolation: isolate;
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
-    padding-block: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    margin-inline: calc(-1 * var(--space-3));
+    border-radius: var(--radius-sm);
     text-decoration: none;
   }
   .nav a::before {
     content: '';
     position: absolute;
-    left: 50%;
-    top: -2px;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-bottom: 6px solid var(--color-accent);
-    transform: translate(-50%, 4px) scale(0);
-    transition: transform 280ms var(--ease);
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: radial-gradient(ellipse at 50% 60%, color-mix(in srgb, var(--color-accent) 20%, transparent), transparent 75%);
+    opacity: 0;
+    transition: opacity 300ms var(--ease);
   }
-  .nav a::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 4px;
-    height: 1px;
-    background: currentColor;
-    transform: scaleX(0);
-    transform-origin: right;
-    transition: transform 320ms var(--ease);
-  }
-  .nav a:hover { color: var(--color-text); }
-  .nav :global(.nav__icon) { color: var(--color-text-muted); transition: color 200ms var(--ease), transform 300ms var(--ease); }
-  .nav a:hover :global(.nav__icon) { color: var(--color-accent); transform: translateY(-1px); }
-  .nav a:hover::before, .nav a:focus-visible::before { transform: translate(-50%, 0) scale(1); }
-  .nav a:hover::after, .nav a:focus-visible::after { transform: scaleX(1); transform-origin: left; }
+  .nav a:hover, .nav a:focus-visible { color: var(--color-text); }
+  .nav a:hover::before, .nav a:focus-visible::before { opacity: 1; }
+  .nav :global(.nav__icon) { color: var(--color-text-muted); transition: color 200ms var(--ease); }
+  .nav a:hover :global(.nav__icon), .nav a:focus-visible :global(.nav__icon) { color: var(--color-accent); }
   .brand:hover { color: var(--color-text); }
   /* Hover na logu: slunce zapadne za vrchol a znovu vyjde, hora se lehce nadechne */
   .brand :global(.logo-dot) { transform-box: fill-box; transform-origin: center; }
