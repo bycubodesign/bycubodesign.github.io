@@ -38,6 +38,7 @@ Zdroje dat:
      treeline: 2000,                         // horní hranice lesa (m) pro plochy bez značení v OSM
      grassline: 2600,                        // horní hranice luk (m)
      exaggeration: 1.2,                      // převýšení (1 = skutečnost; 1,15–1,3 vypadá přirozeně)
+     view: { zoom: 2.2, lat: 46.0, lon: 7.0 }, // nepovinné: výchozí přiblížení a bod, kolem kterého se model otáčí
    },
    ```
 
@@ -52,7 +53,7 @@ Zdroje dat:
    npm run terrain -- models
    ```
 
-   Přegenerují se všechny modely (trvá to 1–10 minut, podle vytížení Overpass). Výpis ukáže velikost, rozsah výšek, počet ploch z OSM a rozdělení povrchu. Když Overpass neodpoví (`502`, `504`, `TimeoutError`), nástroj zkusí další server. Když selžou všechny, spusť příkaz znovu za pár minut.
+   Přegenerují se všechny modely (trvá to 1–10 minut, podle vytížení Overpass). Jen jeden model: `npm run terrain -- models <slug>`, ostatní zůstanou beze změny. Výpis ukáže velikost, rozsah výšek, počet ploch z OSM a rozdělení povrchu. Když Overpass neodpoví (`502`, `504`, `TimeoutError`), nástroj zkusí další server. Když selžou všechny, spusť příkaz znovu za pár minut.
 
 4. **Zkontroluj model v prohlížeči:**
 
@@ -78,6 +79,35 @@ Zdroje dat:
    ```
 
    GitHub Actions web nasadí za 1–2 minuty. Před prací v repu nejdřív `git pull` (CMS commituje přímo do main).
+
+## Ručně dostavěné útvary (landmark)
+
+Štíhlé věže a skalní jehly mají v datech s rozlišením ~30 m jen podobu hrbolu. Stejně jako Pocket City dostavuje slavné budovy, model je umí dostavět ručně: klíč `landmark` u modelu v `config.mjs` (příklad: Tre Cime di Lavaredo).
+
+```js
+landmark: {
+  // sokl: terén uvnitř elipsy se sníží na úroveň sedel mezi věžemi
+  plinth: { center: { lat, lon }, rx: 600, ry: 170, rot: 12, level: 2560 },
+  towers: [
+    // vrchol z OSM (lat, lon), oficiální výška, poloosy půdorysu v metrech
+    { name: 'Cima Grande', ele: 2999, lat: 46.61944, lon: 12.30254, rx: 135, ry: 115 },
+  ],
+},
+```
+
+Jak to funguje:
+
+- Nástroj sníží terén v soklu na úroveň sedel a pod věžemi ho srovná. Věže samotné zapíše do dat jako seznam `landmarks` (střed, poloosy, pata, vrchol).
+- Prohlížeč je kreslí jako tělesa: pět ustupujících stupňů (stěna, římsy, klenutý vrchol), hranatý nepravidelný obrys, ploché tóny skály podle světla a obrys tuší. Kreslí se ve správném pořadí s terénem, takže se dají obejít dokola.
+- Popisky vrcholů, které leží na věži, sedí na její výšce.
+
+Zásady:
+
+- Polohy vrcholů ber z OSM (`natural=peak`), výšky z oficiálních zdrojů, půdorysy (`rx`, `ry`) odhadni z fotek a ortofota.
+- `rot` je natočení hřbetu ve stupních od východu proti směru hodinek, `level` výška sedel mezi věžemi.
+- Do soklu spadnou i vedlejší vrcholy. Ty, které k útvaru patří, přidej jako menší věže (u Tre Cime Anticima Sud, Croda degli Alpini, Croda Longeres, Torre Comici), jinak elipsu zmenši.
+- Model obejdi dokola v modalu a zkontroluj, že věže sedí na sobě i na terénu a popisky se nepřekrývají.
+- Vzhled věží (počet stupňů, nepravidelnost obrysu): `prepareTowers` v `src/scripts/model-viewer.ts`.
 
 ## Texty
 

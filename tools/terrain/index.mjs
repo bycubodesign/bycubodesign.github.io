@@ -8,6 +8,7 @@
  *   npm run terrain -- city      jen mapka města z OpenStreetMap (sekce O mně)
  *   npm run terrain -- strips    jen městské pásy (předěly sekcí)
  *   npm run terrain -- models    jen 3D modely míst plakátů (modal u mapy projektů)
+ *   npm run terrain -- models matterhorn   jen jeden model (slug projektu)
  *
  * Nastavení míst a řezů: tools/terrain/config.mjs
  */

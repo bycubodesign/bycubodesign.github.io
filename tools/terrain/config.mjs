@@ -160,6 +160,7 @@ export const CITY_STRIPS = [
  *   peak     hlavní vrchol (popisek, výška z oficiálního zdroje)
  *   azimuth  odkud se na model díváme na začátku (0 = od severu, 90 = od východu)
  *   treeline, grassline  kde končí les a alpínské louky (jen pro plochy bez značení v OSM)
+ *   view     volitelný výchozí pohled: přiblížení a bod, kolem kterého se model otáčí
  *   exaggeration  převýšení (1 = skutečný poměr; mírné převýšení jako u plastických map)
  */
 export const MODELS = [
@@ -190,10 +191,31 @@ export const MODELS = [
     center: { lat: 46.6225, lon: 12.3020 },
     sizeKm: 4,
     zoom: 13,
-    peak: { name: 'Cima Grande', elevation: 2999, lat: 46.6187, lon: 12.3025 },
+    peak: { name: 'Cima Grande', elevation: 2999, lat: 46.6194, lon: 12.3025 },
     azimuth: 5,
+    view: { zoom: 2.2, lat: 46.6192, lon: 12.3020 }, // výchozí pohled přiblížený na věže
     treeline: 2000,
     grassline: 2500,
     exaggeration: 1.2,
+    /**
+     * Věže jsou v datech (~30 m) jen hrbol, proto se dostaví ručně (tools/terrain/models.mjs,
+     * buildLandmark). Výšky oficiální, polohy z OSM, rx/ry = poloosy půdorysu v metrech
+     * (přibližně podle fotografií), rot = natočení hřbetu (° od východu proti směru hodinek).
+     */
+    landmark: {
+      plinth: { center: { lat: 46.6187, lon: 12.3020 }, rx: 600, ry: 170, rot: 12, level: 2560 },
+      towers: [
+        { name: 'Cima Ovest', ele: 2973, lat: 46.61877, lon: 12.29723, rx: 150, ry: 120 },
+        { name: 'Cima Grande', ele: 2999, lat: 46.61944, lon: 12.30254, rx: 135, ry: 115 },
+        { name: 'Cima Piccola', ele: 2857, lat: 46.61939, lon: 12.30613, rx: 70, ry: 62 },
+        { name: 'Punta di Frida', ele: 2789, lat: 46.62037, lon: 12.30769, rx: 48, ry: 42 },
+        { name: 'Cima Piccolissima', ele: 2699, lat: 46.62076, lon: 12.30838, rx: 42, ry: 36 },
+        // jižní předvrcholy (v datech splynuly s věžemi do jednoho valu)
+        { name: 'Anticima Sud', ele: 2819, lat: 46.61893, lon: 12.30681, rx: 50, ry: 40 },
+        { name: 'Croda degli Alpini', ele: 2865, lat: 46.61769, lon: 12.29707, rx: 70, ry: 55 },
+        { name: 'Croda Longeres', ele: 2827, lat: 46.61778, lon: 12.29546, rx: 55, ry: 45 },
+        { name: 'Torre Comici', ele: 2798, lat: 46.61807, lon: 12.29536, rx: 32, ry: 28 },
+      ],
+    },
   },
 ];

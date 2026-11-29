@@ -8,7 +8,7 @@
  * typ povrchu v buňkách. Souřadnice všech prvků jsou v jednotkách buněk:
  * x roste na východ, y na jih (jako v obrázku), počátek v severozápadním rohu.
  */
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { MODELS } from './config.mjs';
 import { loadWindow, simplify, snapPlace, toFraction, writeJson } from './lib.mjs';
 
@@ -110,6 +110,52 @@ const LINE_KIND = {
   path: 'path', footway: 'path', bridleway: 'path', steps: 'path', via_ferrata: 'path',
 };
 
+/**
+ * Ručně dostavěný útvar (jako „landmark“ v Pocket City): štíhlé věže, které výšková data
+ * s rozlišením ~30 m nezachytí (Tre Cime di Lavaredo).
+ *   1. sokl: terén uvnitř elipsy se sníží na úroveň sedel mezi věžemi (s úzkým plynulým okrajem),
+ *   2. pod půdorysem věží se terén srovná na sokl,
+ *   3. věže samotné kreslí prohlížeč jako tělesa se stěnami (src/scripts/model-viewer.ts).
+ * Výšky vrcholů jsou oficiální, polohy z OSM, půdorysy přibližné podle fotografií.
+ * Vrací věže v jednotkách buněk pro data modelu.
+ */
+function buildLandmark(lm, heights, N, cellM, toCell) {
+  const local = (x, y, cx, cy, rot) => {
+    // vrchol mřížky → metry od středu (u podél hřbetu, v kolmo), rot = ° od východu proti směru hodinek
+    const e = (x - cx) * cellM, n = -(y - cy) * cellM;
+    const a = (rot * Math.PI) / 180;
+    return [e * Math.cos(a) + n * Math.sin(a), -e * Math.sin(a) + n * Math.cos(a)];
+  };
+  const shape = (u, v, rx, ry, p) => (Math.abs(u / rx) ** p + Math.abs(v / ry) ** p) ** (1 / p);
+
+  const [pcx, pcy] = toCell(lm.plinth.center);
+  const towers = lm.towers.map((t) => ({ ...t, rot: t.rot ?? lm.plinth.rot, cell: toCell(t), base: Infinity }));
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const i = y * N + x;
+      const [pu, pv] = local(x, y, pcx, pcy, lm.plinth.rot);
+      const rp = shape(pu, pv, lm.plinth.rx, lm.plinth.ry, 2);
+      if (rp < 1.2) {
+        const w = rp < 1 ? 1 : 1 - (rp - 1) / 0.2; // úzký okraj: vedlejší vrcholy (Croda degli Alpini) zůstanou
+        const clamped = Math.min(heights[i], lm.plinth.level);
+        heights[i] = heights[i] + (clamped - heights[i]) * w * w * (3 - 2 * w);
+      }
+      for (const t of towers) {
+        const [u, v] = local(x, y, t.cell[0], t.cell[1], t.rot);
+        if (shape(u, v, t.rx * 1.15, t.ry * 1.15, 2.6) > 1) continue;
+        heights[i] = Math.min(heights[i], lm.plinth.level);
+        t.base = Math.min(t.base, heights[i]);
+      }
+    }
+  }
+  const r2 = (v) => Math.round(v * 100) / 100;
+  return towers.map((t) => ({
+    name: t.name, x: r2(t.cell[0]), y: r2(t.cell[1]),
+    rx: r2(t.rx / cellM), ry: r2(t.ry / cellM), rot: t.rot,
+    base: Math.round(t.base === Infinity ? lm.plinth.level : t.base), top: t.ele,
+  }));
+}
+
 async function buildModel(cfg) {
   const { slug, center, sizeKm, zoom } = cfg;
   const mpp = metersPerPx(center.lat, zoom);
@@ -152,6 +198,12 @@ out geom;`;
   const r1 = (v) => Math.round(v * 10) / 10;
   const r2 = (v) => Math.round(v * 100) / 100; // budovy jsou menší než buňka
   const inside = ([x, y], m = 0) => x >= -m && y >= -m && x <= CELLS + m && y <= CELLS + m;
+
+  const landmarks = cfg.landmark ? buildLandmark(cfg.landmark, heights, N, cellM, toCell) : [];
+  if (landmarks.length) {
+    minZ = Infinity; maxZ = -Infinity;
+    for (const z of heights) { minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z); }
+  }
 
   // povrch: nejprve značení z OSM podle priority, zbytek podle výšky a sklonu
   const surface = new Uint8Array(CELLS * CELLS);
@@ -208,12 +260,18 @@ out geom;`;
   }
 
   // hlavní vrchol přichytit k nejvyššímu bodu mřížky v okolí ~150 m
-  const snapped = snapPlace({ ...cfg.peak, kind: 'peak' }, heights, N, N, (lat, lon) => {
-    const [x, y] = toCell({ lat, lon });
-    return { x: Math.round(x), y: Math.round(y) };
-  }, Math.max(1, Math.round(150 / cellM)));
-  // vrchol mřížky na hlavním vrcholu = nejvyšší bod dat pod ním (vzorkování by špičku usekl)
-  {
+  let snapped;
+  const tower = landmarks.find((t) => t.top === cfg.peak.elevation) ?? null;
+  if (tower) {
+    // hlavní vrchol je ručně dostavěná věž: popisek na její vrchol, terén se nemění
+    snapped = { x: Math.round(tower.x), y: Math.round(tower.y) };
+    for (const t of landmarks) maxZ = Math.max(maxZ, t.top);
+  } else {
+    snapped = snapPlace({ ...cfg.peak, kind: 'peak' }, heights, N, N, (lat, lon) => {
+      const [x, y] = toCell({ lat, lon });
+      return { x: Math.round(x), y: Math.round(y) };
+    }, Math.max(1, Math.round(150 / cellM)));
+    // vrchol mřížky na hlavním vrcholu = nejvyšší bod dat pod ním (vzorkování by špičku usekl)
     const cx = (snapped.x / CELLS) * (px - 1), cy = (snapped.y / CELLS) * (px - 1), r = Math.ceil(px / CELLS);
     let top = -Infinity;
     for (let y = Math.floor(cy - r); y <= cy + r; y++) {
@@ -223,7 +281,7 @@ out geom;`;
     maxZ = Math.max(maxZ, top);
   }
   const others = peaks
-    .filter((p) => Math.hypot(p.x - snapped.x, p.y - snapped.y) * cellM > 350)
+    .filter((p) => Math.hypot(p.x - snapped.x, p.y - snapped.y) * cellM > (tower ? 120 : 200))
     .sort((a, b) => b.ele - a.ele);
 
   const enc = (arr) => Buffer.from(arr.buffer, arr.byteOffset, arr.byteLength).toString('base64');
@@ -238,6 +296,7 @@ out geom;`;
     maxZ: Math.round(maxZ),
     exaggeration: ex,
     azimuth: cfg.azimuth,
+    ...(cfg.view && { view: (([x, y]) => ({ zoom: cfg.view.zoom, x: r1(x), y: r1(y) }))(toCell(cfg.view)) }),
     center,
     peak: { name: cfg.peak.name, elevation: cfg.peak.elevation, x: snapped.x, y: snapped.y },
     peaks: others.slice(0, 8),
@@ -245,6 +304,7 @@ out geom;`;
     surface: enc(surface),
     lines,
     buildings,
+    landmarks,
   };
   const dir = new URL('../../public/models/', import.meta.url);
   await mkdir(dir, { recursive: true });
@@ -259,8 +319,14 @@ out geom;`;
 }
 
 export async function buildModels() {
+  // `npm run terrain -- models <slug>` přegeneruje jen vybrané modely, ostatní se převezmou ze seznamu
+  const only = process.argv.slice(2).filter((a) => MODELS.some((m) => m.slug === a));
+  const previous = only.length ? JSON.parse(await readFile(new URL('../../src/data/models.json', import.meta.url), 'utf8').catch(() => '[]')) : [];
   const index = [];
-  for (const cfg of MODELS) index.push(await buildModel(cfg));
+  for (const cfg of MODELS) {
+    const kept = only.length && !only.includes(cfg.slug) && previous.find((m) => m.slug === cfg.slug);
+    index.push(kept || await buildModel(cfg));
+  }
   // seznam modelů pro web (které projekty mají model, hlavní vrchol, velikost čtverce)
   await writeJson(new URL('../../src/data/models.json', import.meta.url), index);
 }

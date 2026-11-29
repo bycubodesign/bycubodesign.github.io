@@ -15,12 +15,16 @@ export interface ModelData {
   maxZ: number;
   exaggeration: number;
   azimuth: number;
+  /** Výchozí pohled: přiblížení a střed otáčení (v buňkách), jinak celý blok. */
+  view?: { zoom: number; x: number; y: number };
   peak: { name: string; elevation: number; x: number; y: number };
   peaks: { name: string; ele: number; x: number; y: number }[];
   heights: string;
   surface: string;
   lines: { road: number[][]; path: number[][]; stream: number[][] };
   buildings: number[][];
+  /** Ručně dostavěné útvary (věže Tre Cime): střed a poloosy v buňkách, výšky v metrech. */
+  landmarks?: { name: string; x: number; y: number; rx: number; ry: number; rot: number; base: number; top: number }[];
 }
 
 export interface ViewerOptions {
@@ -72,6 +76,8 @@ const hash = (i: number, k: number) => {
 
 interface Piece { x0: number; y0: number; z0: number; x1: number; y1: number; z1: number; kind: number }
 interface Building { ring: number[]; z: number; h: number }
+/** Věž: stupně (půdorys v buňkách, výšky v metrech) od paty k vrcholu. */
+interface Tower { ring: [number, number][][]; z: number[] }
 interface Tree { x: number; y: number; z: number; size: number; kind: 'conifer' | 'bush' }
 
 export class ModelViewer {
@@ -87,6 +93,11 @@ export class ModelViewer {
   private contours = new Map<number, Piece[]>();
   private trees = new Map<number, Tree[]>();
   private buildings = new Map<number, Building[]>();
+  private towers: Tower[] = [];
+  private light: [number, number, number] = [0, 0, 1];
+  /** Bod, kolem kterého se model otáčí (buňky); u přiblíženého výchozího pohledu cíl, jinak střed bloku. */
+  private pivot: [number, number] = [0, 0];
+  private pivotZ = 0;
   private sx!: Float32Array;
   private sy!: Float32Array;
   private order!: Uint32Array;
@@ -130,13 +141,17 @@ export class ModelViewer {
     this.prepareContours();
     this.prepareTrees();
     this.prepareBuildings();
+    this.prepareTowers();
     this.reset();
   }
 
   reset() {
     this.azimuth = this.data?.azimuth ?? 45;
     this.pitch = 32;
-    this.zoom = 1;
+    this.zoom = this.data?.view?.zoom ?? 1;
+    this.pivot = this.data?.view ? [this.data.view.x, this.data.view.y] : [this.C / 2, this.C / 2];
+    // přiblížený pohled míří na terén v cíli (+ polovina výšky věží), celý blok na jeho střed
+    this.pivotZ = this.data?.view ? this.heightAt(...this.pivot) + 150 * this.data.exaggeration : 0;
     this.panX = this.panY = 0;
     this.render();
   }
@@ -174,7 +189,9 @@ export class ModelViewer {
 
   private cam() {
     const a = (this.azimuth * Math.PI) / 180, p = (this.pitch * Math.PI) / 180;
-    const cellM = this.data.cellM, half = this.C / 2;
+    const cellM = this.data.cellM;
+    const [px0, py0] = this.pivot;
+    const pz = this.pivotZ;
     // x na východ, y na sever (m); t = směr k divákovi, r = doprava na obrazovce
     const tx = Math.sin(a), ty = Math.cos(a), rx = -Math.cos(a), ry = Math.sin(a);
     const sp = Math.sin(p), cp = Math.cos(p);
@@ -184,10 +201,10 @@ export class ModelViewer {
       tx, ty, rx, ry, sp, cp, s, ox, oy,
       /** buňkové souřadnice (x, y dolů) + výška → obrazovka */
       project: (cx: number, cy: number, z: number): [number, number] => {
-        const X = (cx - half) * cellM, Y = (half - cy) * cellM;
-        return [ox + s * (X * rx + Y * ry), oy + s * ((X * tx + Y * ty) * sp - z * cp)];
+        const X = (cx - px0) * cellM, Y = (py0 - cy) * cellM;
+        return [ox + s * (X * rx + Y * ry), oy + s * ((X * tx + Y * ty) * sp - (z - pz) * cp)];
       },
-      depth: (cx: number, cy: number) => (cx - half) * cellM * tx + (half - cy) * cellM * ty,
+      depth: (cx: number, cy: number) => (cx - px0) * cellM * tx + (py0 - cy) * cellM * ty,
     };
   }
 
@@ -272,6 +289,137 @@ export class ModelViewer {
     }
   }
 
+  /**
+   * Věže (ruční „landmark“): tři stupně, každý užší než předchozí – kolmé stěny se skalními
+   * římsami a mírně nepravidelným obrysem, jako na fotkách Tre Cime.
+   */
+  private prepareTowers() {
+    this.towers = [];
+    // stěna, římsy a klenutý vrchol z ustupujících stupňů
+    const tiers = [
+      { scale: 1, height: 0.5 },
+      { scale: 0.9, height: 0.78 },
+      { scale: 0.78, height: 0.9 },
+      { scale: 0.6, height: 0.97 },
+      { scale: 0.36, height: 1 },
+    ];
+    (this.data.landmarks ?? []).forEach((lm, n) => {
+      const a = (lm.rot * Math.PI) / 180;
+      // hranatý, nepravidelný obrys (skála, ne válec): málo vrcholů, náhodný poloměr i úhel
+      const steps = 11;
+      const outline = Array.from({ length: steps }, (_, k) => {
+        const th = ((k + (hash(n * 97 + k, 5) - 0.5) * 0.5) / steps) * Math.PI * 2;
+        const c = Math.cos(th), s = Math.sin(th);
+        const p = 3;
+        const jitter = 1 + (hash(n * 97 + k, 11) - 0.5) * 0.3;
+        return [Math.sign(c) * Math.abs(c) ** (2 / p) * lm.rx * jitter, Math.sign(s) * Math.abs(s) ** (2 / p) * lm.ry * jitter];
+      });
+      const h = lm.top - lm.base;
+      const ring = tiers.map((t, ti) =>
+        outline.map(([u0, v0], k) => {
+          const wob = 1 + (hash(n * 131 + k, ti + 21) - 0.5) * 0.14; // každá římsa trochu jinak
+          const u = u0 * wob, v = v0 * wob;
+          // u podél hřbetu, v kolmo; natočení proti směru hodinek od východu; y buněk roste na jih
+          const e = u * t.scale * Math.cos(a) - v * t.scale * Math.sin(a);
+          const nn = u * t.scale * Math.sin(a) + v * t.scale * Math.cos(a);
+          return [lm.x + e, lm.y - nn] as [number, number];
+        }),
+      );
+      const z = [lm.base, ...tiers.map((t) => lm.base + h * t.height)];
+      this.towers.push({ ring, z });
+    });
+  }
+
+  /** Leží bod (v buňkách) v půdorysu některé věže? */
+  private towerAtPoint(x: number, y: number) {
+    return this.towers.find((t) => {
+      const ring = t.ring[0];
+      let inside = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i], [xj, yj] = ring[j];
+        if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+      }
+      return inside;
+    });
+  }
+
+  private toneColor(kind: number, light: number) {
+    const tone = Math.round(Math.min(1, Math.max(0, (light - 0.3) / 0.62)) * (TONES - 1));
+    const [hi, lo] = PALETTE[kind];
+    const t = tone / (TONES - 1);
+    return `rgb(${hi.map((v, k) => Math.round(lo[k] + (v - lo[k]) * t)).join(',')})`;
+  }
+
+  private drawTower(t: Tower, cam: ReturnType<ModelViewer['cam']>) {
+    const { ctx } = this;
+    const { project } = cam;
+    const ex = this.data.exaggeration;
+    const zm = (m: number) => (m - this.zMid) * ex;
+    const [lx, ly, lz] = this.light;
+    for (let k = 0; k < t.ring.length; k++) {
+      const pts = t.ring[k];
+      const n = pts.length;
+      const z0 = zm(k === 0 ? t.z[0] - 40 : t.z[k]), z1 = zm(t.z[k + 1]);
+      // stěny přivrácené k divákovi, odzadu dopředu
+      const faces: { i: number; nx: number; ny: number; depth: number }[] = [];
+      for (let i = 0; i < n; i++) {
+        const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % n];
+        // obrys běží proti směru hodinek v (východ, sever) → vnější normála vpravo od hrany
+        const de = bx - ax, dn = -(by - ay);
+        const len = Math.hypot(de, dn) || 1;
+        const nx = dn / len, ny = -de / len;
+        if (nx * cam.tx + ny * cam.ty <= 0) continue;
+        faces.push({ i, nx, ny, depth: cam.depth((ax + bx) / 2, (ay + by) / 2) });
+      }
+      faces.sort((a, b) => a.depth - b.depth);
+      for (const f of faces) {
+        const [ax, ay] = pts[f.i], [bx, by] = pts[(f.i + 1) % n];
+        ctx.beginPath();
+        ctx.moveTo(...project(ax, ay, z0));
+        ctx.lineTo(...project(bx, by, z0));
+        ctx.lineTo(...project(bx, by, z1));
+        ctx.lineTo(...project(ax, ay, z1));
+        ctx.closePath();
+        const fill = this.toneColor(SURFACE.rock, 0.3 + (f.nx * lx + f.ny * ly) * 0.95 + lz * 0.3);
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = fill;
+        ctx.lineWidth = 0.6;
+        ctx.fill();
+        ctx.stroke();
+        // svislé spáry ve skále (jemná tuš na každé třetí hraně)
+        if (k < 2) {
+          ctx.beginPath();
+          ctx.moveTo(...project(ax, ay, z0));
+          ctx.lineTo(...project(ax, ay, z1));
+          ctx.strokeStyle = 'rgba(43,36,28,.28)';
+          ctx.lineWidth = 0.6;
+          ctx.stroke();
+        }
+      }
+      // horní plocha stupně (římsa / vrchol) a obrys tuší
+      ctx.beginPath();
+      for (const [x, y] of pts) ctx.lineTo(...project(x, y, z1));
+      ctx.closePath();
+      ctx.fillStyle = this.toneColor(k === t.ring.length - 1 ? SURFACE.scree : SURFACE.rock, lz * 1.05);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(43,36,28,.75)';
+      ctx.lineWidth = 0.8;
+      ctx.stroke();
+      // obrys stěn: levý a pravý okraj siluety
+      let left = 0, right = 0;
+      const sx = pts.map(([x, y]) => project(x, y, z1)[0]);
+      sx.forEach((v, i) => { if (v < sx[left]) left = i; if (v > sx[right]) right = i; });
+      for (const i of [left, right]) {
+        ctx.beginPath();
+        ctx.moveTo(...project(pts[i][0], pts[i][1], z0));
+        ctx.lineTo(...project(pts[i][0], pts[i][1], z1));
+        ctx.strokeStyle = 'rgba(43,36,28,.75)';
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      }
+    }
+  }
+
   private prepareBuildings() {
     this.buildings.clear();
     for (const ring of this.data.buildings) {
@@ -327,6 +475,18 @@ export class ModelViewer {
     const ln = Math.hypot(lx, ly);
     lx = (lx / ln) * lh;
     ly = (ly / ln) * lh;
+    this.light = [lx, ly, lz];
+
+    // věže se kreslí s buňkou, která je z jejich půdorysu nejblíž divákovi
+    const towerAt = new Map<number, Tower[]>();
+    for (const t of this.towers) {
+      let best = -1, bestDepth = -Infinity;
+      for (const [x, y] of t.ring[0]) {
+        const d = cam.depth(x, y);
+        if (d > bestDepth) { bestDepth = d; best = this.cellOf(Math.min(C - 0.01, Math.max(0, x)), Math.min(C - 0.01, Math.max(0, y))); }
+      }
+      if (best >= 0) this.push(towerAt, best, t);
+    }
 
     // pořadí buněk odzadu dopředu
     for (let i = 0; i < C * C; i++) this.depthKey[i] = cam.depth((i % C) + 0.5, Math.floor(i / C) + 0.5);
@@ -383,6 +543,8 @@ export class ModelViewer {
       if (houses) for (const h of houses) this.drawBuilding(h, cam);
       const trees = this.trees.get(i);
       if (trees) for (const t of trees) this.drawTree(t, project, s * cellM);
+      const towers = towerAt.get(i);
+      if (towers) for (const t of towers) this.drawTower(t, cam);
     }
 
     this.drawWalls(cam);
@@ -601,16 +763,21 @@ export class ModelViewer {
     const overlaps = (b: [number, number, number, number]) => boxes.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
 
     const label = (x: number, y: number, name: string, ele: number, main: boolean) => {
-      const [px, py] = project(x, y, this.heightAt(x, y));
-      const lift = main ? 46 : 26;
+      // vrchol na dostavěné věži leží na její skále, ne na terénu pod ní
+      const z = this.towerAtPoint(x, y) ? (ele - this.zMid) * data.exaggeration : this.heightAt(x, y);
+      const [px, py] = project(x, y, z);
       ctx.font = `${main ? 600 : 500} ${main ? 14 : 11.5}px ${font}`;
       const title = name, sub = `${ele.toLocaleString('cs-CZ')} m`;
       const tw = ctx.measureText(title).width;
       ctx.font = `400 11px ${font}`;
       const sw = ctx.measureText(sub).width;
       const w = Math.max(tw, sw) + 14, h = main ? 38 : 32;
-      const box: [number, number, number, number] = [px - w / 2, py - lift - h, px + w / 2, py - lift];
-      if (!main && (overlaps(box) || box[0] < 4 || box[2] > this.width - 4 || box[1] < this.inset - 70)) return;
+      const at = (l: number): [number, number, number, number] => [px - w / 2, py - l - h, px + w / 2, py - l];
+      // vedlejší štítek při kolizi zkusí vyšší vodicí čáru, teprve pak se vynechá
+      const fits = (b: [number, number, number, number]) => !overlaps(b) && b[0] >= 4 && b[2] <= this.width - 4 && b[1] >= this.inset - 70;
+      const lift = main ? 46 : [26, 64, 102].find((l) => fits(at(l)));
+      if (lift === undefined) return;
+      const box = at(lift);
       boxes.push(box);
       // vodicí čára a bod
       ctx.beginPath();
@@ -669,7 +836,7 @@ export class ModelViewer {
   zoomBy(factor: number, mx = this.width / 2, my = this.height / 2) {
     const next = Math.min(5, Math.max(0.7, this.zoom * factor));
     const k = next / this.zoom;
-    const cx = this.width / 2, cy = this.height / 2;
+    const cx = this.width / 2, cy = (this.height + this.inset) / 2; // stejný střed jako v cam()
     this.panX = mx - cx - (mx - cx - this.panX) * k;
     this.panY = my - cy - (my - cy - this.panY) * k;
     this.zoom = next;
