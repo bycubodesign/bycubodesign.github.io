@@ -31,6 +31,14 @@ const assetBase = import.meta.env.BASE_URL.replace(/\/$/, '');
 /** Zvýšit při změně loga – prohlížeče si ikony záložek drží v mezipaměti velmi dlouho. */
 const ICON_VERSION = 3;
 const icon = (file: string) => `${assetBase}/${file}?v=${ICON_VERSION}`;
+/**
+ * Cloudflare Web Analytics (návštěvnost, země; bez cookies, bez lišty se souhlasem).
+ * Token z dash.cloudflare.com → Web Analytics → Add a site → JS snippet (hodnota "token").
+ * Prázdný = měření vypnuté. Měří se jen v produkčním sestavení, ne při `npm run dev`.
+ * Přepínání stránek přes ClientRouter počítá beacon sám (sleduje history.pushState).
+ */
+const CF_ANALYTICS_TOKEN: string = 'f049141f4b144e79af74cceb02dde4db';
+const analytics = import.meta.env.PROD && CF_ANALYTICS_TOKEN !== '';
 ---
 
 <!doctype html>
@@ -53,6 +61,14 @@ const icon = (file: string) => `${assetBase}/${file}?v=${ICON_VERSION}`;
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
     <ClientRouter />
+    {analytics && (
+      <script
+        is:inline
+        defer
+        src="https://static.cloudflareinsights.com/beacon.min.js"
+        data-cf-beacon={JSON.stringify({ token: CF_ANALYTICS_TOKEN, spa: true })}
+      ></script>
+    )}
     {intro && (
       <script is:inline>
         // Úvodní animace: jen při první návštěvě v relaci a bez omezeného pohybu.
