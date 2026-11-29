@@ -28,5 +28,35 @@
       "lat": 46.6194,
       "lon": 12.3025
     }
+  },
+  {
+    "slug": "lisbon",
+    "kind": "city",
+    "sizeKm": 1.4,
+    "peak": {
+      "name": "Castelo de São Jorge",
+      "lat": 38.711,
+      "lon": -9.1365
+    }
+  },
+  {
+    "slug": "innsbruck",
+    "kind": "city",
+    "sizeKm": 1.4,
+    "peak": {
+      "name": "Goldenes Dachl",
+      "lat": 47.2685,
+      "lon": 11.395
+    }
+  },
+  {
+    "slug": "san-francisco",
+    "kind": "city",
+    "sizeKm": 1.4,
+    "peak": {
+      "name": "Transamerica Pyramid",
+      "lat": 37.7935,
+      "lon": -122.3985
+    }
   }
 ]

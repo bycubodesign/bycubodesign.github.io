@@ -22,7 +22,7 @@ cs:
     model:
       button: Místa ve 3D
       title: Místa plakátů ve 3D
-      intro: Vyber vrchol na mapě a prohlédni si jeho okolí jako malý model z výškových dat a OpenStreetMap.
+      intro: Vyber místo na mapě a prohlédni si ho jako malý model – hory z výškových dat, města s budovami z OpenStreetMap.
 en:
   hero:
     eyebrow: Maps · GIS · Design · Cartography
@@ -47,4 +47,4 @@ en:
     model:
       button: Places in 3D
       title: Poster places in 3D
-      intro: Pick a peak on the map and explore its surroundings as a small model built from elevation data and OpenStreetMap.
+      intro: Pick a place on the map and explore it as a small model – mountains from elevation data, cities with buildings from OpenStreetMap.

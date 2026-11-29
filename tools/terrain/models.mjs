@@ -10,9 +10,10 @@
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { MODELS } from './config.mjs';
+import { buildCityModel } from './city-models.mjs';
 import { loadWindow, simplify, snapPlace, toFraction, writeJson } from './lib.mjs';
 
-const CELLS = 144;
+export const CELLS = 144;
 
 /** Typy povrchu (kódy čte i src/scripts/model-viewer.ts). */
 export const SURFACE = { meadow: 1, scree: 2, rock: 3, forest: 4, glacier: 5, water: 6, scrub: 7 };
@@ -25,7 +26,7 @@ const OVERPASS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
 ];
 
-async function overpass(query) {
+export async function overpass(query) {
   for (const [i, endpoint] of OVERPASS.entries()) {
     const res = await fetch(endpoint, {
       method: 'POST',
@@ -39,10 +40,10 @@ async function overpass(query) {
   throw new Error('Overpass: žádný server neodpověděl');
 }
 
-const metersPerPx = (lat, z) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (256 * 2 ** z);
+export const metersPerPx = (lat, z) => (40075016.686 * Math.cos((lat * Math.PI) / 180)) / (256 * 2 ** z);
 
 /** Bilineární vzorek z okna DEM. */
-function sample(grid, w, h, x, y) {
+export function sample(grid, w, h, x, y) {
   x = Math.min(w - 1.001, Math.max(0, x));
   y = Math.min(h - 1.001, Math.max(0, y));
   const x0 = Math.floor(x), y0 = Math.floor(y), fx = x - x0, fy = y - y0;
@@ -51,7 +52,7 @@ function sample(grid, w, h, x, y) {
 }
 
 /** Spojí části vnějších/vnitřních hranic multipolygonu do uzavřených prstenců. */
-function assembleRings(parts) {
+export function assembleRings(parts) {
   const rings = [];
   const open = parts.filter((p) => p.length > 1).map((p) => [...p]);
   const same = (a, b) => Math.abs(a.lat - b.lat) < 1e-9 && Math.abs(a.lon - b.lon) < 1e-9;
@@ -76,7 +77,7 @@ function assembleRings(parts) {
 }
 
 /** Vyplní prstence (pravidlo sudá–lichá) do mřížky buněk hodnotou `value`. */
-function fillRings(target, rings, value) {
+export function fillRings(target, rings, value) {
   for (let row = 0; row < CELLS; row++) {
     const yc = row + 0.5;
     const xs = [];
@@ -325,7 +326,7 @@ export async function buildModels() {
   const index = [];
   for (const cfg of MODELS) {
     const kept = only.length && !only.includes(cfg.slug) && previous.find((m) => m.slug === cfg.slug);
-    index.push(kept || await buildModel(cfg));
+    index.push(kept || await (cfg.kind === 'city' ? buildCityModel(cfg) : buildModel(cfg)));
   }
   // seznam modelů pro web (které projekty mají model, hlavní vrchol, velikost čtverce)
   await writeJson(new URL('../../src/data/models.json', import.meta.url), index);

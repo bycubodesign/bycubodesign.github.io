@@ -42,7 +42,7 @@ src/
   scripts/                     logika v prohlížeči: app.ts (vstup), vrstevnice, mapa, profily, motiv, jazyk
   styles/                      design tokeny a globální styly
   views/                       obsah stránek společný pro oba jazyky
-tools/terrain/                 předpočet terénu: config.mjs (místa, řezy, modely), lib.mjs, hero/profiles/city/models.mjs
+tools/terrain/                 předpočet terénu: config.mjs (místa, řezy, modely), lib.mjs, hero/profiles/city/models/city-models.mjs
 DESIGN.md                      design systém: barvy, písmo, mřížka, komponenty
 docs/3d-modely.md              jak přidat a nasadit 3D model místa plakátu
 ```

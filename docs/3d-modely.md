@@ -109,6 +109,45 @@ Zásady:
 - Model obejdi dokola v modalu a zkontroluj, že věže sedí na sobě i na terénu a popisky se nepřekrývají.
 - Vzhled věží (počet stupňů, nepravidelnost obrysu): `prepareTowers` v `src/scripts/model-viewer.ts`.
 
+## Městské modely (kind: 'city')
+
+Městské plakáty (Lisabon, Innsbruck, San Francisco) mají model centra města: čtverec 1,4 km se zástavbou. Postaví ho `tools/terrain/city-models.mjs`, záznam je ve stejném poli `MODELS`:
+
+```js
+{
+  slug: 'lisbon',
+  kind: 'city',
+  center: { lat: 38.7110, lon: -9.1365 },
+  sizeKm: 1.4,                       // víc = víc budov, větší soubor a pomalejší otáčení
+  zoom: 14,
+  azimuth: 190,                      // odkud se díváme (Lisabon od Teja)
+  peak: { name: 'Lisboa' },          // záloha, kdyby se nenašel žádný popisek
+  labels: ['^Castelo de São Jorge$', '^Praça do Comércio$'], // vzory jmen v OSM, první = hlavní popisek
+  roofs: 'pitched',                  // 'pitched' = menší domy bez značení dostanou šikmou střechu; 'flat'
+  defaultLevels: 4,                  // podlaží u budov bez výšky v OSM (odhad)
+  palette: { walls: ['#f4e9d2', …], roofs: ['#c3643f', …] }, // barvy fasád a střech, náhodně podle budovy
+  solids: [ … ],                     // nepovinné: ručně dostavěné stavby (níže)
+},
+```
+
+Co nástroj dělá:
+
+- **Budovy** z OSM: výška z `height`, jinak z `building:levels` × 3,2 m, jinak odhad `defaultLevels`. Výpis ukáže, kolik výšek je odhadnutých. Části budov (`building:part`) nahradí obrys budovy. Části vnořené do sebe (mrakodrapy) postaví na sebe. Střecha podle `roof:shape`, bez značení podle `roofs`.
+- **Ulice** jako pásy ve skutečné šířce (hlavní 14 m, ostatní 8 m, pěší 3 m), tramvaje a železnice tenkou tuší. Tunely se vynechají.
+- **Povrch**: zástavba (dlažba), náměstí, parky (se stromy), les, voda. Moře a řeka podle výšky ≤ 0 m (data obsahují batymetrii) a ploch `natural=water`.
+- **Stromy** z OSM (`natural=tree`) a v parcích.
+- **Popisky**: ke každému vzoru jména nejlepší shoda v OSM (s wikidata, plocha před bodem). Zobrazí se skutečné jméno bez nadmořské výšky a štítek sedí na střeše budovy. Nenalezené vzory nástroj vypíše.
+
+Ruční dostavba stavby, kterou OSM popisuje jen kvádry (Transamerica Pyramid):
+
+```js
+solids: [{ name: 'Transamerica Pyramid', lat: 37.79519, lon: -122.40279, base: 53, top: 14, roof: 212, spire: 48 }],
+```
+
+Je to komolý jehlan (šířka u země a u střechy v metrech, výška střechy) se špičkou (`spire`). Budovy z OSM v jeho půdorysu se vynechají.
+
+Výkon: Lisabon má přes 3 000 budov (~440 kB dat, po kompresi na serveru zhruba čtvrtina). Při otáčení se kreslí zjednodušeně (bez tuše na budovách, stromů a vrstevnic, poloviční rozlišení) a plná kresba se doplní 0,2 s po zastavení.
+
 ## Texty
 
 - Text tlačítka, nadpis a úvod modalu: `src/content/pages/home.yaml` → `map.model` (upravitelné i v CMS: Stránky → Úvodní stránka → Mapa projektů → 3D modely míst).

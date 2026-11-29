@@ -25,6 +25,16 @@ const swatch = (code: number) => {
   const mix = (k: number) => Math.round(lo[k] + (hi[k] - lo[k]) * 0.7);
   return `rgb(${mix(0)},${mix(1)},${mix(2)})`;
 };
+// město: fasády a střechy z palety Lisabonu (ukázka), povrchy z palety modelu
+const cityLegend = [
+  { label: t('model.buildings'), color: '#efd8a6', cls: '' },
+  { label: t('model.roofs'), color: '#c3643f', cls: '' },
+  { label: t('model.streets'), color: swatch(10), cls: '' },
+  { label: t('model.parks'), color: swatch(9), cls: '' },
+  { label: t('model.trees'), color: '', cls: 'model__swatch--tree' },
+  { label: t('model.water'), color: swatch(6), cls: '' },
+  { label: t('model.rail'), color: '', cls: 'model__swatch--rail' },
+];
 const legend = [
   { label: t('model.glacier'), color: swatch(5) },
   { label: t('model.rock'), color: swatch(3) },
@@ -54,10 +64,10 @@ const legend = [
       <ol class="model__places">
         {places.map((p, i) => (
           <li data-id={p.id}>
-            <button type="button" class="row-link spot model__place" data-model-pick={p.id} aria-pressed="false">
+            <button type="button" class="row-link spot model__place" data-model-pick={p.id} data-model-kind={p.model.kind ?? 'mountain'} aria-pressed="false">
               <span class="label coords">{String(i + 1).padStart(2, '0')}</span>
               <span class="model__place-name">{p.title}</span>
-              <span class="model__place-meta coords">{p.model.peak.name} · {num.format(p.model.peak.elevation)} m</span>
+              <span class="model__place-meta coords">{p.model.peak.name}{'elevation' in p.model.peak && p.model.peak.elevation != null && ` · ${num.format(p.model.peak.elevation)} m`}</span>
             </button>
           </li>
         ))}
@@ -73,10 +83,13 @@ const legend = [
 
       <details class="model__legend" open>
         <summary class="label">{t('model.legend')}</summary>
-        <ul>
+        <ul data-model-legend="mountain">
           {legend.map((l) => <li><span class="model__swatch" style={`background:${l.color}`}></span>{l.label}</li>)}
           <li><span class="model__swatch model__swatch--path"></span>{t('model.path')}</li>
           <li><span class="model__swatch model__swatch--hut"></span>{t('model.hut')}</li>
+        </ul>
+        <ul data-model-legend="city" hidden>
+          {cityLegend.map((l) => <li><span class:list={['model__swatch', l.cls]} style={l.color && `background:${l.color}`}></span>{l.label}</li>)}
         </ul>
       </details>
       <p class="model__credits">{t('model.credits')}</p>
@@ -224,6 +237,9 @@ const legend = [
   .model__swatch { width: 0.9rem; height: 0.9rem; flex: none; border: 1px solid rgb(43 36 28 / 0.55); border-radius: 3px; }
   .model__swatch--path { border: 0; border-top: 1.5px dashed rgb(120 45 30 / 0.8); border-radius: 0; height: 0; }
   .model__swatch--hut { background: #b9573f; }
+  .model__swatch--tree { background: #7fa35c; border-radius: 50%; }
+  .model__swatch--rail { border: 0; border-top: 1.5px solid rgb(43 36 28 / 0.6); border-radius: 0; height: 0; }
+  .model__legend ul[hidden] { display: none; }
   .model__credits { margin-top: auto; font-size: var(--text-xs); color: var(--color-text-muted); }
 
   /* Plocha s mapou / modelem */

@@ -60,6 +60,9 @@ export function initModelDialog(section: HTMLElement, points: MapPoint[]) {
       b.parentElement!.classList.toggle('is-selected', on); // vypadá jako aktivní řádek u mapy projektů
     });
     dialog!.querySelectorAll<HTMLElement>('[data-model-info]').forEach((el) => (el.hidden = el.dataset.modelInfo !== id));
+    // legenda podle druhu modelu (hory / město)
+    const kind = pickButtons.find((b) => b.dataset.modelPick === id)?.dataset.modelKind ?? 'mountain';
+    dialog!.querySelectorAll<HTMLElement>('[data-model-legend]').forEach((el) => (el.hidden = el.dataset.modelLegend !== kind));
     view.hidden = false;
     mapEl.hidden = true;
     pickHint.hidden = true;

@@ -218,4 +218,67 @@ export const MODELS = [
       ],
     },
   },
+
+  // --- Městské plakáty (kind: 'city', tools/terrain/city-models.mjs) ---------------------------
+  // labels: vzory jmen v OSM (první = hlavní popisek), palette: barvy fasád a střech (náhodně
+  // podle budovy), roofs: 'pitched' = menší domy bez značení dostanou šikmou střechu,
+  // defaultLevels: počet podlaží u budov bez výšky v OSM (odhad, uvedeno v dokumentaci).
+  {
+    slug: 'lisbon',
+    kind: 'city',
+    center: { lat: 38.7110, lon: -9.1365 },
+    sizeKm: 1.4,
+    zoom: 14,
+    azimuth: 190, // od Teja k Baixe a hradu
+    peak: { name: 'Lisboa' },
+    labels: [
+      '^Castelo de São Jorge$', '^Praça do Comércio$', '^Arco do Triunfo da Rua Augusta$', '^Sé de Lisboa$',
+      '^Elevador de Santa Justa$', '^Praça Dom Pedro IV$', '^Igreja do Convento de Santa Maria do Carmo$',
+    ],
+    roofs: 'pitched',
+    defaultLevels: 4,
+    palette: {
+      walls: ['#f4e9d2', '#efd8a6', '#ecc8a9', '#f7f2e8', '#e6d3c0', '#f1dfb8'],
+      roofs: ['#c3643f', '#b4553a', '#cf7a52', '#a94f36'],
+    },
+  },
+  {
+    slug: 'innsbruck',
+    kind: 'city',
+    center: { lat: 47.2685, lon: 11.3950 },
+    sizeKm: 1.4,
+    zoom: 14,
+    azimuth: 185, // od jihu ke Starému Městu, Innu a Nordkette
+    peak: { name: 'Innsbruck' },
+    labels: [
+      '^Goldenes Dachl$', '^Dom (zu )?St[.]? ?Jakob', 'Hofburg', '^Stadtturm$', '^Hofkirche$', '^Annasäule$',
+    ],
+    roofs: 'pitched',
+    defaultLevels: 4,
+    palette: {
+      walls: ['#f3e6c8', '#f0d68a', '#ebc0a8', '#f7f1e4', '#dfe2c6', '#eed9b0'],
+      roofs: ['#8e8984', '#a8573f', '#7b7672', '#b46a4a'],
+    },
+  },
+  {
+    slug: 'san-francisco',
+    kind: 'city',
+    center: { lat: 37.7935, lon: -122.3985 },
+    sizeKm: 1.4,
+    zoom: 14,
+    azimuth: 60, // ze zálivu na mrakodrapy Financial District
+    peak: { name: 'San Francisco' },
+    labels: [
+      '^Transamerica Pyramid$', '^Salesforce Tower$', '^San Francisco Ferry Building$', '^555 California Street$', '^Embarcadero Center 1$',
+    ],
+    roofs: 'flat',
+    defaultLevels: 4,
+    // Transamerica Pyramid je v OSM jen z kvádrů – dostavěna ručně (výšky z OSM: střecha 212 m,
+    // špička do 260 m; šířka u země 53 m z půdorysu v OSM, u střechy přibližně)
+    solids: [{ name: 'Transamerica Pyramid', lat: 37.79519, lon: -122.40279, base: 53, top: 14, roof: 212, spire: 48 }],
+    palette: {
+      walls: ['#ece8e0', '#d9d5cd', '#cfd3d4', '#f1ebdf', '#c2bdb4', '#e3dccf'],
+      roofs: ['#a9a49c', '#918d87', '#b7b1a6'],
+    },
+  },
 ];
