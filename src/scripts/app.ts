@@ -9,6 +9,7 @@ import './spotlight';
 import { initLanguageSwitch, restoreScrollAfterLanguageSwitch } from './language';
 import { initProfiles } from './profile-scroll';
 import { initProjectMap, type MapPoint } from './project-map';
+import { initModelDialog } from './model-dialog';
 import { initThemeToggles, restoreTheme } from './theme';
 
 // Motiv přenést do nové stránky ještě před výměnou, aby neblikla
@@ -41,5 +42,7 @@ document.addEventListener('astro:page-load', () => {
   if (map && data) {
     const points = JSON.parse(data.textContent ?? '[]') as MapPoint[];
     if (points.length) initProjectMap(map, points, document.querySelector<HTMLElement>('[data-map-list]'));
+    const section = map.closest<HTMLElement>('section');
+    if (section && points.length) initModelDialog(section, points);
   }
 });

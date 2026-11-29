@@ -67,7 +67,14 @@ function addRelief(map: MapLibreMap, theme: Theme) {
   );
 }
 
-export function initProjectMap(container: HTMLElement, points: MapPoint[], list: HTMLElement | null) {
+export interface MapOptions {
+  /** Klik na bod nevede na stránku projektu, ale zavolá funkci (modal s 3D modely). */
+  onSelect?: (id: string) => void;
+  /** Kolečko myši přibližuje i bez Ctrl (mapa v modalu nemusí ustupovat scrollu stránky). */
+  freeScroll?: boolean;
+}
+
+export function initProjectMap(container: HTMLElement, points: MapPoint[], list: HTMLElement | null, options: MapOptions = {}) {
   const existing = controllers.get(container);
   if (existing) {
     existing.update(points, list);
@@ -122,7 +129,7 @@ export function initProjectMap(container: HTMLElement, points: MapPoint[], list:
       bounds: boundsOf(points),
       fitBoundsOptions: { padding: 80 },
       attributionControl: { compact: true },
-      cooperativeGestures: true,
+      cooperativeGestures: !options.freeScroll,
       dragRotate: false,
       pitchWithRotate: false,
     });
@@ -141,6 +148,12 @@ export function initProjectMap(container: HTMLElement, points: MapPoint[], list:
       el.dataset.id = p.id;
       el.tabIndex = -1; // klávesnicí se projekty vybírají v seznamu vedle mapy
       el.innerHTML = `<span class="map-marker__dot"></span><span class="map-marker__label">${escapeHtml(p.title)}</span>`;
+      if (options.onSelect) {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          options.onSelect!(p.id);
+        });
+      }
       new maplibregl.Marker({ element: el, anchor: 'left', offset: [-6, 0] }).setLngLat([p.lon, p.lat]).addTo(map);
       markers.set(p.id, el);
     }

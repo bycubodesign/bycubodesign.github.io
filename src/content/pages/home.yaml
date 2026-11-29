@@ -16,6 +16,10 @@ cs:
   map:
     title: Projekty na mapě
     intro: Každý plakát patří ke konkrétnímu místu.
+    model:
+      button: Místa ve 3D
+      title: Místa plakátů ve 3D
+      intro: Vyber vrchol na mapě a prohlédni si jeho okolí jako malý model z výškových dat a OpenStreetMap.
 en:
   hero:
     eyebrow: Maps · GIS · Design · Cartography
@@ -34,3 +38,7 @@ en:
   map:
     title: Projects on the map
     intro: Every poster belongs to a real place.
+    model:
+      button: Places in 3D
+      title: Poster places in 3D
+      intro: Pick a peak on the map and explore its surroundings as a small model built from elevation data and OpenStreetMap.

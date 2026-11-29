@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "matterhorn",
+    "sizeKm": 4,
+    "peak": {
+      "name": "Matterhorn",
+      "elevation": 4478,
+      "lat": 45.9763,
+      "lon": 7.6586
+    }
+  },
+  {
+    "slug": "high-tatras",
+    "sizeKm": 4.5,
+    "peak": {
+      "name": "Gerlachovský štít",
+      "elevation": 2655,
+      "lat": 49.164,
+      "lon": 20.134
+    }
+  },
+  {
+    "slug": "tre-cime-di-lavaredo",
+    "sizeKm": 4,
+    "peak": {
+      "name": "Cima Grande",
+      "elevation": 2999,
+      "lat": 46.6187,
+      "lon": 12.3025
+    }
+  }
+]

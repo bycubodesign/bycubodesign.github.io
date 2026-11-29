@@ -141,6 +141,14 @@ collections:
             fields:
               - { name: title, label: Nadpis, widget: string, i18n: true }
               - { name: intro, label: Úvodní text, widget: text, i18n: true }
+              - name: model
+                label: 3D modely míst (modal)
+                widget: object
+                i18n: true
+                fields:
+                  - { name: button, label: Text tlačítka, widget: string, i18n: true }
+                  - { name: title, label: Nadpis modalu, widget: string, i18n: true }
+                  - { name: intro, label: Úvodní text modalu, widget: text, i18n: true }
 
       - name: about
         label: O mně

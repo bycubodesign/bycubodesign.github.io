@@ -12,7 +12,7 @@ npm run dev        # vývojový server → http://localhost:4321
 npm run build      # kontrola typů + produkční build do dist/
 npm run preview    # náhled produkčního buildu
 npm run terrain    # předpočet mapových dat: hero, výškové profily, mapka Olomouce (OSM)
-npm run terrain -- profiles   # jen profily (také: hero, city)
+npm run terrain -- profiles   # jen profily (také: hero, city, strips, models)
 node tools/brand/icons.mjs     # favicon (SVG, ICO) a ikona pro iPhone z loga
 ```
 
@@ -23,6 +23,7 @@ node tools/brand/icons.mjs     # favicon (SVG, ICO) a ikona pro iPhone z loga
 public/                        soubory kopírované beze změny (favicon, robots.txt)
   terrain/                     reliéf a vrstevnice hero (generuje npm run terrain)
   maps/                        mapka města z OpenStreetMap (generuje npm run terrain -- city)
+  models/                      3D modely míst plakátů: výšky + povrch z OSM (generuje npm run terrain -- models)
 src/
   assets/projects/<slug>/      obrázky projektů (optimalizují se při buildu)
   assets/about/                portrét
@@ -41,8 +42,9 @@ src/
   scripts/                     logika v prohlížeči: app.ts (vstup), vrstevnice, mapa, profily, motiv, jazyk
   styles/                      design tokeny a globální styly
   views/                       obsah stránek společný pro oba jazyky
-tools/terrain/                 předpočet terénu: config.mjs (místa a řezy), lib.mjs, hero/profiles/city.mjs
+tools/terrain/                 předpočet terénu: config.mjs (místa, řezy, modely), lib.mjs, hero/profiles/city/models.mjs
 DESIGN.md                      design systém: barvy, písmo, mřížka, komponenty
+docs/3d-modely.md              jak přidat a nasadit 3D model místa plakátu
 ```
 
 ## Upravitelný obsah

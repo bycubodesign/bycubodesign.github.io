@@ -59,7 +59,12 @@ const home = defineCollection({
         components: z.object({ title: text, intro: text }),
       }),
     }),
-    map: z.object({ title: text, intro: text }),
+    map: z.object({
+      title: text,
+      intro: text,
+      /** 3D modely míst plakátů v modalu (tlačítko u mapy projektů) */
+      model: z.object({ button: text, title: text, intro: text }),
+    }),
   }),
 });
 

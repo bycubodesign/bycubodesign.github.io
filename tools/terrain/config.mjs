@@ -152,3 +152,48 @@ export const CITY_STRIPS = [
     viewBox: { width: 1800, height: 300 },
   },
 ];
+
+/**
+ * 3D modely míst plakátů (modal u mapy projektů) → public/models/<slug>.json.
+ * Klíč = slug projektu (název souboru v src/content/projects/<jazyk>/).
+ *   center   střed čtverce, sizeKm jeho strana
+ *   peak     hlavní vrchol (popisek, výška z oficiálního zdroje)
+ *   azimuth  odkud se na model díváme na začátku (0 = od severu, 90 = od východu)
+ *   treeline, grassline  kde končí les a alpínské louky (jen pro plochy bez značení v OSM)
+ *   exaggeration  převýšení (1 = skutečný poměr; mírné převýšení jako u plastických map)
+ */
+export const MODELS = [
+  {
+    slug: 'matterhorn',
+    center: { lat: 45.9790, lon: 7.6650 },
+    sizeKm: 4,
+    zoom: 13,
+    peak: { name: 'Matterhorn', elevation: 4478, lat: 45.9763, lon: 7.6586 },
+    azimuth: 50,
+    treeline: 2200,
+    grassline: 2800,
+    exaggeration: 1.15,
+  },
+  {
+    slug: 'high-tatras',
+    center: { lat: 49.1620, lon: 20.1340 },
+    sizeKm: 4.5,
+    zoom: 13,
+    peak: { name: 'Gerlachovský štít', elevation: 2655, lat: 49.1640, lon: 20.1340 },
+    azimuth: 170,
+    treeline: 1550,
+    grassline: 2100,
+    exaggeration: 1.25,
+  },
+  {
+    slug: 'tre-cime-di-lavaredo',
+    center: { lat: 46.6225, lon: 12.3020 },
+    sizeKm: 4,
+    zoom: 13,
+    peak: { name: 'Cima Grande', elevation: 2999, lat: 46.6187, lon: 12.3025 },
+    azimuth: 5,
+    treeline: 2000,
+    grassline: 2500,
+    exaggeration: 1.2,
+  },
+];

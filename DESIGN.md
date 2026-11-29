@@ -107,3 +107,14 @@ Jemné zaoblení: 4 px (štítky), 8 px (tlačítka, čipy), 12 px (karty, mapky
 
 - Hover bez vyjíždějících linek: navigace se rozsvítí měkkou červenou září, textové odkazy mají stálé tenké podtržení a při najetí zčervenají se září, vrchol v předělu se rozzáří (bez výškové hladiny), karty bez linky nad popisem.
 - Červené světlo: z patičky odstraněno, nově podsvícení pod mapou projektů.
+
+## 3D modely míst (29. 11. 2026)
+
+- **Tlačítko „Místa ve 3D“** u mapy projektů (tiché tlačítko: rámeček tuší, světlo pod kurzorem) otevře modal. V něm nejdřív mapa s body plakátů, po kliknutí na bod (nebo výběru v seznamu) model místa. „Zpět na mapu“ vrací výběr.
+- **Modal**: papír s jemnou tečkovou mřížkou, vlevo karta (místa, souřadnice, výřez, odkaz na plakát, legenda, zdroje), vpravo model. Na mobilu přes celou obrazovku, model nahoře, karta pod ním.
+- **Model jako diorama** (vzhled podle ilustrací Pocket City): čtvercový blok terénu s bočními stěnami (řez horninou s vrstvami po 200 m a tenkým pásem půdy), měkký stín pod blokem. Povrch v plochých tónech (5 stupňů světla zleva shora), žádné přechody ani záře. Tenká tuš: obrys bloku, vrstevnice po 100 m (po 500 m silnější, lze vypnout), chaty.
+- **Paleta povrchu** (stejná ve světlém i tmavém režimu – model je „předmět na stole“): ledovec bílá s modrošedým stínem, skála teplá šedá, suť světlý písek, louky žlutozelená, kosodřevina a les tmavší zelená, voda tyrkysová. Turistické stezky čárkovaně v rezavé, cesty světlým pásem s tuší, potoky modře. Chaty: světlé stěny, červená střecha.
+- **Stromy** jako jednoduché jehličnany ze dvou polovin (světlá a stinná) s obrysem, kosodřevina jako nízké keře; kreslí se zvětšené, jinak by v měřítku zmizely (uvedeno ve zdrojích).
+- **Popisky vrcholů**: štítek nad vodicí čarou (jako u profilů). Hlavní vrchol v akcentu s oficiální výškou, ostatní tlumeně, nepřekrývají se.
+- **Ovládání**: tažení otáčí a naklání, kolečko nebo dva prsty přibližují, pravé tlačítko nebo Shift posouvá, dvojklik vrátí výchozí pohled. Klávesnice: šipky, + / −, 0. Kompas se otáčí s modelem, měřítko se mění se zoomem. Nic se samo nehýbe.
+- **Tlačítka v modalu** používají vzory webu: ikonová tlačítka jako šipka nahoru (rámeček tuší, zaoblení 12 px, při najetí akcent a zvednutí), zapnutý přepínač (vrstevnice) vyplněný tuší jako hlavní tlačítko. **Výběr místa** je stejný řádek jako seznam u mapy projektů (`.row-link`): vybrané místo trvale svítí (červené světlo + záře, název v akcentu). Žádné boční proužky ani šedé podbarvení.
