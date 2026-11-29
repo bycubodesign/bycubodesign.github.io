@@ -1,4 +1,5 @@
 ---
+import { formatLatLon } from '@/lib/coords';
 /**
  * Mapa jako navigace: projekty s polohou jako body na mapě s reliéfem.
  * Seznam vpravo funguje i bez JavaScriptu a pro čtečky obrazovky.
@@ -33,7 +34,6 @@ const points: MapPoint[] = projects
   }));
 // místa, ke kterým je předpočítaný 3D model (npm run terrain -- models)
 const modelPoints = points.filter((p) => models.some((m) => m.slug === p.id));
-const fmt = (n: number, pos: string, neg: string) => `${Math.abs(n).toFixed(4)}° ${n >= 0 ? pos : neg}`;
 ---
 
 <section id="map" class="section" aria-labelledby="map-title">
@@ -54,7 +54,7 @@ const fmt = (n: number, pos: string, neg: string) => `${Math.abs(n).toFixed(4)}�
           <a class="row-link spot" href={p.href}>
             <span class="label coords">{String(i + 1).padStart(2, '0')}</span>
             <span class="map__name">{p.title}</span>
-            <span class="map__coords coords">{p.label}<br />{fmt(p.lat, 'N', 'S')} {fmt(p.lon, 'E', 'W')}</span>
+            <span class="map__coords coords">{p.label}<br />{formatLatLon(p.lat, p.lon)}</span>
           </a>
         </li>
       ))}

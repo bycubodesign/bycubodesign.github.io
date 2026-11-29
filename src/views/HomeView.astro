@@ -34,6 +34,7 @@ const shopLink = { href: site.shop, label: home.products.shopLabel };
     link={shopLink}
     groups={[
       { id: 'prints', ...home.products.groups.prints, projects: projects.filter((p) => p.data.group === 'prints') },
+      { id: 'cities', ...home.products.groups.cities, projects: projects.filter((p) => p.data.group === 'cities') },
       { id: 'components', ...home.products.groups.components, projects: projects.filter((p) => p.data.group === 'components') },
     ]}
   />

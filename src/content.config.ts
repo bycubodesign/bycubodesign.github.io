@@ -13,7 +13,7 @@ const projects = defineCollection({
       title: z.string(),
       /** Krátký popis na kartu (max. 140 znaků). */
       summary: z.string().max(140),
-      group: z.enum(['prints', 'components']),
+      group: z.enum(['prints', 'cities', 'components']),
       cover: image(),
       coverAlt: z.string(),
       /** Volitelný výřez pro malou kartu (4 : 3), když se hlavní obrázek do karty nehodí */
@@ -56,6 +56,7 @@ const home = defineCollection({
       shopLabel: text,
       groups: z.object({
         prints: z.object({ title: text, intro: text }),
+        cities: z.object({ title: text, intro: text }),
         components: z.object({ title: text, intro: text }),
       }),
     }),

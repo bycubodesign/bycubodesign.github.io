@@ -1,4 +1,5 @@
 ---
+import { formatLatLon } from '@/lib/coords';
 import { Image } from 'astro:assets';
 import type { Locale } from '@/i18n/config';
 import { localizedPath } from '@/i18n/utils';
@@ -17,7 +18,7 @@ const href = localizedPath(locale, 'projects', projectSlug(project));
     </div>
     <div class="card__meta">
       <span class="label coords">{String(index + 1).padStart(2, '0')}</span>
-      {location && <span class="label coords">{location.lat.toFixed(2)}° N {location.lon.toFixed(2)}° E</span>}
+      {location && <span class="label coords">{formatLatLon(location.lat, location.lon, 2)}</span>}
     </div>
     <h3 class="card__title">{title}</h3>
     <p class="card__summary">{summary}</p>

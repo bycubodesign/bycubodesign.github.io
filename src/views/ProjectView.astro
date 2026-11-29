@@ -1,4 +1,5 @@
 ---
+import { formatLatLon } from '@/lib/coords';
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
@@ -48,7 +49,7 @@ const divider = DIVIDERS[Math.abs(d.order) % DIVIDERS.length];
           {d.location && (
             <div>
               <dt class="label">{t('project.coordinates')}</dt>
-              <dd class="coords">{d.location.lat.toFixed(4)}° N {d.location.lon.toFixed(4)}° E</dd>
+              <dd class="coords">{formatLatLon(d.location.lat, d.location.lon)}</dd>
             </div>
           )}
         </dl>

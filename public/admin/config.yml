@@ -52,7 +52,7 @@ collections:
     fields:
       - { name: title, label: Název, widget: string, i18n: true }
       - { name: summary, label: Krátký popis na kartu, widget: text, i18n: true, hint: 'Nejvýš 140 znaků.' }
-      - { name: group, label: Skupina, widget: select, i18n: duplicate, options: [{ label: Mapové plakáty, value: prints }, { label: Mapové komponenty, value: components }] }
+      - { name: group, label: Skupina, widget: select, i18n: duplicate, options: [{ label: Horské plakáty, value: prints }, { label: Městské plakáty, value: cities }, { label: Mapové komponenty, value: components }] }
       - { name: cover, label: Hlavní obrázek, widget: image, i18n: duplicate }
       - { name: coverAlt, label: Popis hlavního obrázku (pro nevidomé), widget: string, i18n: true }
       - { name: thumb, label: Náhled na kartě (4 : 3, nepovinné), widget: image, required: false, i18n: duplicate, hint: Jen když se hlavní obrázek do malé karty nehodí. }
@@ -121,7 +121,14 @@ collections:
                 i18n: true
                 fields:
                   - name: prints
-                    label: Mapové plakáty
+                    label: Horské plakáty
+                    widget: object
+                    i18n: true
+                    fields:
+                      - { name: title, label: Nadpis, widget: string, i18n: true }
+                      - { name: intro, label: Popis, widget: string, i18n: true }
+                  - name: cities
+                    label: Městské plakáty
                     widget: object
                     i18n: true
                     fields:

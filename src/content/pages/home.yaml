@@ -8,8 +8,11 @@ cs:
     shopLabel: Vše na Gumroadu
     groups:
       prints:
-        title: Mapové plakáty
+        title: Horské plakáty
         intro: Tiskové soubory horských map. Každý plakát v pěti formátech pro běžné rámy.
+      cities:
+        title: Městské plakáty
+        intro: Mapy ulic měst, každé ve vlastních barvách. Také v pěti formátech pro běžné rámy.
       components:
         title: Mapové komponenty
         intro: Interaktivní mapy a hero sekce pro weby v Reactu a Frameru.
@@ -30,8 +33,11 @@ en:
     shopLabel: All on Gumroad
     groups:
       prints:
-        title: Map posters
+        title: Mountain posters
         intro: Print files of mountain maps. Each poster comes in five formats for common frames.
+      cities:
+        title: City posters
+        intro: Street maps of cities, each in its own colours. Also in five formats for common frames.
       components:
         title: Map components
         intro: Interactive maps and hero sections for React and Framer websites.
