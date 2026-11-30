@@ -82,7 +82,7 @@ Jemné zaoblení: 4 px (štítky), 8 px (tlačítka, čipy), 12 px (karty, mapky
 - Texty v pozadí (popisy vrcholů v hero, popisky profilů) jsou tlumené, aby nerušily.
 - O mně: velké prohlášení, portrét s ořezovými značkami, fakta, malá mapka centra Olomouce (OSM, figure-ground: zástavba plochami, hlavní ulice tuší, Morava modře, pulzující bod na Horním náměstí, měřítko 500 m) a sítě jako ikony.
 - Mapa projektů: jen projekty (červené body se štítkem), popisky podkladu ztlumené.
-- Kurzory: systémové, vlastní se nepoužívají (nad mapou v hero `crosshair`).
+- Kurzory (jen myš, `pointer: fine`): jedna sada odvozená z plného hrotu se zaoblenými rohy a lemem (světlý režim tuš s bílým lemem, tmavý papír s tmavým lemem). Výchozí hrot tuší; odkazy a tlačítka hrot v akcentu; text svislá čára s patkami; hero mapa zaměřovač (kruh, rysky, červený střed); 3D model a mapa projektů posun (čtyři hroty, při tažení přitažené s červeným středem); načítání hrot s obloukem; nedostupné hrot s přeškrtnutým kroužkem. Plátno 24 px, zaměřovač a posun 32 px, kresba o 5 % menší. Zdroj `tools/brand/cursors.mjs`, v komponentách jen `var(--cursor-*)`.
 - Karty projektů: malé, obrázek 4 : 3, 4 sloupce na desktopu, 3 na menším desktopu, 2 na tabletu a mobilu.
 - Navigační mapa: MapLibre GL, styl OpenFreeMap Positron / Dark (bez API klíče) a nad ním stínovaný reliéf z Terrain Tiles. Body v akcentu se štítkem, propojené se seznamem.
 - Ikony: žádná sada, jen pár vlastních SVG s tahem 1,5 px. Žádné emoji.

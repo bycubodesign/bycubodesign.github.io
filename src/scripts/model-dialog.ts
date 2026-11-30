@@ -67,6 +67,7 @@ export function initModelDialog(section: HTMLElement, points: MapPoint[]) {
     mapEl.hidden = true;
     pickHint.hidden = true;
     status.textContent = status.dataset.loading!;
+    view.setAttribute('aria-busy', 'true'); // kurzor načítání, než se model dočte
     try {
       if (!cache.has(id)) cache.set(id, fetch(`${base}${id}.json`).then((r) => {
         if (!r.ok) throw new Error(`HTTP ${r.status}`);
@@ -91,6 +92,8 @@ export function initModelDialog(section: HTMLElement, points: MapPoint[]) {
       cache.delete(id);
       status.textContent = status.dataset.error!;
       console.warn('Model se nenačetl:', err);
+    } finally {
+      if (current === id) view.removeAttribute('aria-busy');
     }
   }
 

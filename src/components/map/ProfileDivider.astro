@@ -128,7 +128,7 @@ const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
   .mark:global(.is-on) { opacity: 1; }
 
   /* Najetí na vrchol */
-  .mark { cursor: default; }
+  .mark { cursor: var(--cursor-default); }
   .mark__symbol { transition: transform 250ms var(--ease), box-shadow 250ms var(--ease); }
   .mark__name { transition: color 200ms var(--ease); }
   .mark:hover .mark__symbol { transform: scale(1.5); box-shadow: 0 0 0 3px var(--color-bg), 0 0 22px 8px var(--glow-accent); }
