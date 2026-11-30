@@ -9,7 +9,8 @@
     "build": "astro check && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "terrain": "node tools/terrain/index.mjs"
+    "terrain": "node tools/terrain/index.mjs",
+    "reel": "node tools/reel/make-reel.mjs"
   },
   "engines": {
     "node": ">=22"
@@ -25,7 +26,9 @@
   },
   "devDependencies": {
     "@types/d3-contour": "^3.0.6",
+    "mp4-muxer": "^5.2.2",
     "pngjs": "^7.0.0",
+    "puppeteer-core": "^25.19.0",
     "sharp": "^0.35.5",
     "simple-icons": "^16.38.1"
   }
