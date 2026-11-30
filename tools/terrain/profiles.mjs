@@ -6,6 +6,55 @@ import { distanceKm, elevationAt, round, writeJson } from './lib.mjs';
 const OUT = new URL('../../src/data/', import.meta.url);
 const SAMPLES = 320;
 
+/*
+ * Hloubka předělu: obzory terénu za řezem ve třech pásech vzdálenosti (km, od nejvzdálenějšího).
+ * Pozorovatel stojí VIEW_KM před řezem ve výšce dna údolí; vzdálenější terén se proto
+ * zdánlivě snižuje k této výšce (za = h0 + (z − h0) · V / (V + d)).
+ */
+const BANDS = [[6, 24], [2, 6], [0.25, 2]];
+const BAND_STEP = 0.25;
+const VIEW_KM = 12;
+const LAYER_ZOOM = 11;
+
+async function buildLayers(cfg, from, to, points, elevations) {
+  const kx = Math.cos(((from.lat + to.lat) / 2) * (Math.PI / 180));
+  const bearing = (Math.atan2((to.lon - from.lon) * kx, to.lat - from.lat) * (180 / Math.PI) + 360) % 360;
+  const h0 = Math.min(...elevations);
+  const maxD = BANDS[0][1];
+  const sideRows = async (offset) => Promise.all(points.map(async (pt) => {
+    const zs = [];
+    for (let d = BAND_STEP; d <= maxD + 1e-9; d += BAND_STEP) {
+      const q = destination(pt, bearing + offset, d);
+      zs.push(await elevationAt(q.lat, q.lon, LAYER_ZOOM));
+    }
+    return cfg.seaLevel ? zs.map((z) => Math.max(0, z)) : zs;
+  }));
+  const bandsFor = (rows) => BANDS.map(([d0, d1]) => {
+    const za = [], real = [];
+    for (const zs of rows) {
+      let best = -Infinity, bestReal = 0;
+      zs.forEach((z, k) => {
+        const d = (k + 1) * BAND_STEP;
+        if (d < d0 - 1e-9 || d > d1 + 1e-9) return;
+        const a = h0 + (z - h0) * (VIEW_KM / (VIEW_KM + d));
+        if (a > best) { best = a; bestReal = z; }
+      });
+      za.push(Math.round(best));
+      real.push(Math.round(bestReal));
+    }
+    return { from: d0, to: d1, za, real };
+  });
+  // strana: zadaná, jinak ta s vyšším terénem (zajímavější pozadí)
+  const sides = cfg.layers.side ? [cfg.layers.side] : ['left', 'right'];
+  let pick = null;
+  for (const side of sides) {
+    const bands = bandsFor(await sideRows(side === 'left' ? -90 : 90));
+    const score = bands.reduce((s, b) => s + b.za.reduce((a, z) => a + z, 0), 0);
+    if (!pick || score > pick.score) pick = { side, bands, score };
+  }
+  return { side: pick.side, treeline: cfg.layers.treeline ?? null, bands: pick.bands };
+}
+
 /** Bod ve vzdálenosti `km` a azimutu `bearing` (°) od `p` (sférická Země). */
 function destination(p, bearing, km) {
   const R = 6371, r = Math.PI / 180, d = km / R, b = bearing * r;
@@ -57,8 +106,10 @@ export async function buildProfiles() {
       max: Math.max(...elevations),
       marks,
       elevations,
+      ...(cfg.layers ? { layers: await buildLayers(cfg, from, to, points, elevations) } : {}),
     });
-    console.log(`  ${cfg.id}: ${out.at(-1).lengthKm} km, ${out.at(-1).min}–${out.at(-1).max} m`);
+    const l = out.at(-1).layers;
+    console.log(`  ${cfg.id}: ${out.at(-1).lengthKm} km, ${out.at(-1).min}–${out.at(-1).max} m${l ? `, vrstvy: ${l.side}, les do ${l.treeline ?? '–'} m` : ''}`);
   }
   await mkdir(OUT, { recursive: true });
   await writeJson(new URL('profiles.json', OUT), out, false);

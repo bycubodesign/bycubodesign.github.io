@@ -36,6 +36,8 @@ export const HERO = {
  * Výškové profily (řezy terénem) z míst, kde jsem byl: přechody mezi sekcemi a patička.
  * Řez je zadaný buď středem, azimutem a délkou, nebo začátkem a koncem.
  * `seaLevel: true` ořízne batymetrii moře na 0 m.
+ * `layers` = hloubka předělu: obzory terénu za řezem (strana s vyšším terénem, nebo `side`:
+ * 'left' / 'right' vzhledem ke směru řezu) a stromy pod hranicí lesa `treeline` (null = bez stromů).
  */
 export const PROFILES = [
   {
@@ -62,6 +64,7 @@ export const PROFILES = [
       { name: 'Veľký Kriváň', elevation: 1709, lat: 49.1875, lon: 19.0309, kind: 'peak' },
       { name: 'Veľký Rozsutec', elevation: 1610, lat: 49.2315, lon: 19.0985, kind: 'peak' },
     ],
+    layers: { treeline: 1350, side: 'right' }, // za hřebenem Kriváňská a Veľká Fatra; horní hranice lesa (m); nad ní kosodřevina a holé hřebeny
   },
   {
     id: 'tatry',
@@ -74,6 +77,7 @@ export const PROFILES = [
       { name: 'Morskie Oko', elevation: 1395, lat: 49.1974, lon: 20.0707, kind: 'lake' },
       { name: 'Rysy', elevation: 2499, lat: 49.1796, lon: 20.0881, kind: 'peak' },
     ],
+    layers: { treeline: 1550 },
   },
   {
     id: 'fronalpstock',
@@ -86,6 +90,7 @@ export const PROFILES = [
       { name: 'Fronalpstock', elevation: 1921, lat: 46.9683, lon: 8.6374, kind: 'peak' },
       { name: 'Klingenstock', elevation: 1935, lat: 46.9574, lon: 8.6746, kind: 'peak' },
     ],
+    layers: { treeline: 1850 },
   },
   {
     id: 'moher',
@@ -97,6 +102,7 @@ export const PROFILES = [
     zoom: 12,
     seaLevel: true,
     // výška útesů se v datech (~25 m na pixel) zahladí, proto bez čísla
+    layers: { treeline: null, side: 'left' }, // za útesy moře (vnitrozemí by přerostlo hranu útesů); bez stromů
     marks: [{ name: 'Cliffs of Moher', elevation: null, lat: 52.9718, lon: -9.4263, kind: 'peak' }],
   },
 ];

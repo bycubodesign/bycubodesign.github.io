@@ -9,10 +9,14 @@
  *   zleva, nahoru se zase stahuje. Odkrývá se posunem krycí vrstvy (transform), ne ořezem –
  *   prohlížeč nemusí profil při scrollu překreslovat.
  * - Najetí na vrchol: bod se rozzáří červeně, název zčervená.
+ * - Hloubka (profily s `layers`): za hřebenem tři skutečné obzory terénu, čím dál, tím
+ *   světlejší; úpatí halí mlha v barvě pozadí; pod hranicí lesa řídké smrky. Vše statické
+ *   SVG bez filtrů. Stromy mají rozměr v px (vlastní <svg> bez viewBoxu, poloha v %),
+ *   takže se při roztažení předělu nedeformují.
  */
 import type { Locale } from '@/i18n/config';
 import { HTML_LANG } from '@/i18n/config';
-import { getProfile, profilePaths } from '@/lib/profiles';
+import { getProfile, profileLayers, profilePaths } from '@/lib/profiles';
 
 interface Props { profile: string; locale: Locale }
 const { profile, locale } = Astro.props;
@@ -20,7 +24,9 @@ const p = getProfile(profile);
 const HEADROOM = 38; // horní pás pro popisy (v % výšky)
 const { W, H, line, area, marks } = profilePaths(p, { top: HEADROOM });
 const fmt = new Intl.NumberFormat(HTML_LANG[locale]).format;
-const gradient = `profile-fade-${p.id}`;
+const depth = profileLayers(p, { top: HEADROOM });
+const id = (name: string) => `profile-${name}-${p.id}`;
+const gradient = id('fade');
 const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
 ---
 
@@ -31,8 +37,42 @@ const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
         <stop offset={HEADROOM / 100} stop-color="currentColor" stop-opacity="0.11" />
         <stop offset="1" stop-color="currentColor" stop-opacity="0" />
       </linearGradient>
+      {depth && <>
+        {depth.layers.map((l) => (
+          <linearGradient id={id(`layer-${l.tone}`)} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.35" class={`stop-${l.tone}`} />
+            <stop offset="0.75" class="stop-bg" />
+          </linearGradient>
+        ))}
+        <linearGradient id={id('mist')} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="stop-bg" stop-opacity="0" />
+          <stop offset="0.55" class="stop-bg" stop-opacity="0.92" />
+          <stop offset="1" class="stop-bg" stop-opacity="0.92" />
+        </linearGradient>
+      </>}
     </defs>
+    {depth && depth.layers.map((l) => (
+      <g class={`layer layer--${l.tone}`}>
+        <path d={l.area} fill={`url(#${id(`layer-${l.tone}`)})`} />
+        <path class="layer__line" d={l.line} vector-effect="non-scaling-stroke" />
+        <rect class="layer__mist" x="0" y={l.mist} width={W} height={H - l.mist} fill={`url(#${id('mist')})`} />
+      </g>
+    ))}
+    {depth && <path class="profile__ground" d={area} />}
     <path class="profile__area" d={area} fill={`url(#${gradient})`} />
+  </svg>
+  {depth && (depth.treesBack.length > 0 || depth.treesFront.length > 0) && (
+    <svg class="profile__trees">
+      <defs>
+        <path id={id('tree-s')} d="M0 -6.2 L1.8 -2.6 L1 -2.6 L2.4 0 L0.35 0 L0.35 1 L-0.35 1 L-0.35 0 L-2.4 0 L-1 -2.6 L-1.8 -2.6 Z" />
+        <path id={id('tree-m')} d="M0 -8.6 L2.3 -5 L1.3 -5 L3 -2 L1.8 -2 L3.6 0.6 L0.45 0.6 L0.45 1.8 L-0.45 1.8 L-0.45 0.6 L-3.6 0.6 L-1.8 -2 L-3 -2 L-1.3 -5 L-2.3 -5 Z" />
+        <path id={id('tree-l')} d="M0 -10.8 L2.7 -6.6 L1.5 -6.6 L3.5 -3 L2.1 -3 L4.2 0.6 L0.5 0.6 L0.5 2 L-0.5 2 L-0.5 0.6 L-4.2 0.6 L-2.1 -3 L-3.5 -3 L-1.5 -6.6 L-2.7 -6.6 Z" />
+      </defs>
+      <g class="trees--back">{depth.treesBack.map((t) => <use href={`#${id('tree-' + t.size)}`} x={`${t.x}%`} y={`${t.y}%`} />)}</g>
+      <g class="trees--front">{depth.treesFront.map((t) => <use href={`#${id('tree-' + t.size)}`} x={`${t.x}%`} y={`${t.y}%`} />)}</g>
+    </svg>
+  )}
+  <svg class="profile__svg" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none">
     <path class="profile__line" d={line} vector-effect="non-scaling-stroke" />
   </svg>
   <span class="profile__cover"></span>
@@ -59,7 +99,13 @@ const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
   }
 
   .profile { overflow-x: clip; }
-  .profile__svg {
+  .profile {
+    /* tóny vrstev za hřebenem: tuš rozmíchaná do papíru (neprůhledné, aby se překrývaly) */
+    --layer-near: color-mix(in srgb, var(--color-text) 10%, var(--color-bg));
+    --layer-mid: color-mix(in srgb, var(--color-text) 6.5%, var(--color-bg));
+    --layer-far: color-mix(in srgb, var(--color-text) 4%, var(--color-bg));
+  }
+  .profile__svg, .profile__trees {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -69,6 +115,19 @@ const align = (t: number) => (t < 0.12 ? 'start' : t > 0.88 ? 'end' : 'center');
     mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
   }
   .profile__line { fill: none; stroke: currentColor; stroke-width: 1.25; stroke-linejoin: round; }
+
+  /* Vrstvy hor, mlha, stromy */
+  .stop-bg { stop-color: var(--color-bg); }
+  .stop-far { stop-color: var(--layer-far); }
+  .stop-mid { stop-color: var(--layer-mid); }
+  .stop-near { stop-color: var(--layer-near); }
+  .layer__line { fill: none; stroke: currentColor; stroke-linejoin: round; }
+  .layer--far .layer__line { stroke-width: 0.75; stroke-opacity: 0.2; }
+  .layer--mid .layer__line { stroke-width: 0.8; stroke-opacity: 0.24; }
+  .layer--near .layer__line { stroke-width: 0.9; stroke-opacity: 0.38; }
+  .profile__ground { fill: var(--color-bg); }
+  .trees--front { fill: currentColor; fill-opacity: 0.32; }
+  .trees--back { fill: currentColor; fill-opacity: 0.16; }
 
   /* Krycí vrstva v barvě pozadí s měkkou náběžnou hranou; posouvá se doprava podle --reveal */
   .profile__cover {

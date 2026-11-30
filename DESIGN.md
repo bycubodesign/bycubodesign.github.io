@@ -92,6 +92,7 @@ Jemné zaoblení: 4 px (štítky), 8 px (tlačítka, čipy), 12 px (karty, mapky
 - **Logo**: plná silueta dvou vrcholů s červeným bodem. Hover: bod zapadne za vrchol a vyjde, hora se lehce nadechne. Úvodní animace logo oddálí z celé obrazovky.
 - **Hlavička**: nahoře průhledná, mapa se pod ní jen jemně rozpouští do papíru; po odscrollování plná výplň a linka. Bez rozostření pozadí (výkon).
 - **Ikony**: vlastní čárová sada (tah 1,6, zaoblené konce) – navigace (plakát, mapa, osoba), fakta v O mně (špendlík, kompas, pero, nástroj, v akcentu). Šipky odkazů jako SVG.
+- **Předěly – hloubka**: za hřebenem tři skutečné obzory terénu (čím dál, tím světlejší výplň a tenčí čára: tuš 10 / 6,5 / 4 % v papíru), úpatí halí mlha v barvě pozadí, pod hranicí lesa řídké smrky (tuš 32 %, vzadu 16 %) s pasekami. Hřebeny nad hranicí lesa holé, u moře bez stromů. Statické SVG bez filtrů, stromy v px (nedeformují se). Patička a městské pásy bez hloubky.
 - **Předěly – hover na vrcholu**: bod se zvětší s prstencem, název do akcentu a od okraje k vrcholu se natáhne čárkovaná výšková hladina s hodnotou.
 - **Červené světlo**: z portrétu se do stránky jemně rozlévá červený odlesk (ve tmavém režimu výraznější), odkaz na podsvícení fotky.
 - **Šipka nahoru**: čtverec s linkou, objeví se po odscrollování o výšku okna, výplň v akcentu stoupá zdola.
